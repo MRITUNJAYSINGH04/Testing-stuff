@@ -1,208 +1,212 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cybersecurity & Ethical Hacking Masterclass</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="description" content="Mortal Tech School | Cyber Universe Academy - Master Cybersecurity, OSINT & AI with practical training and labs.">
+    <title>Mortal Tech School | Cyber Universe Academy</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS Client SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Razorpay Standard Checkout SDK -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <style>
         :root {
-            --bg-color: #050508;
+            --neon-blue: #00f3ff;
+            --cyber-purple: #bc13fe;
+            --cyber-green: #39ff14;
+            --space-black: #050505;
             --panel-bg: #0d0d14;
             --border-color: #1a1a2e;
-            --accent-green: #39FF14;
-            --accent-glow: rgba(57, 255, 20, 0.15);
-            --text-main: #f0f0f5;
-            --text-muted: #8a8a9e;
-            --hover-bg: #141422;
-            --active-bg: #1a1a2e;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         }
 
         body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--space-black);
+            color: #fff;
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* Top Navigation Header */
-        header {
-            background-color: var(--panel-bg);
-            border-bottom: 1px solid var(--border-color);
-            padding: 15px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
+        .font-cyber { font-family: 'Orbitron', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+        .glass {
+            background: rgba(10, 10, 15, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
         }
 
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
+        .neon-text { text-shadow: 0 0 12px currentColor; }
+        .neon-border { border: 1px solid rgba(0, 243, 255, 0.3); box-shadow: 0 0 15px rgba(0, 243, 255, 0.12); }
+        .section-title { letter-spacing: 0.15em; text-transform: uppercase; }
+
+        .cta-glow {
+            box-shadow: 0 0 0 rgba(0,243,255,0), 0 0 20px rgba(0,243,255,0.3);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .cta-glow:hover, .cta-glow:active {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 25px rgba(0,243,255,0.7), 0 0 50px rgba(188,19,254,0.3);
         }
 
-        .brand h1 {
-            font-size: 1.1rem;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            color: var(--text-main);
-        }
-
-        .brand span {
-            color: var(--accent-green);
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .course-meta {
-            display: flex;
-            gap: 15px;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-
-        /* Auth Button & User Profile */
-        .auth-btn {
-            background: transparent;
-            border: 1px solid var(--accent-green);
-            color: var(--accent-green);
-            padding: 8px 16px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            font-weight: 600;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .auth-btn:hover {
-            background: var(--accent-glow);
-            box-shadow: 0 0 10px var(--accent-glow);
-        }
-
-        .user-profile {
-            display: none;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.85rem;
-        }
-
-        .user-profile img {
-            width: 32px;
-            height: 32px;
+        /* Hero Orb Animation */
+        .hero-orb {
+            position: relative;
+            width: min(320px, 85vw);
+            height: min(320px, 85vw);
             border-radius: 50%;
-            border: 1px solid var(--accent-green);
+            margin: 0 auto 2rem;
+            background: radial-gradient(circle at 30% 30%, rgba(0,243,255,0.35), rgba(10,10,25,0.3) 48%, rgba(0,0,0,0) 70%),
+                        radial-gradient(circle at 70% 70%, rgba(188,19,254,0.4), rgba(0,0,0,0) 65%);
+            border: 1px solid rgba(0,243,255,0.3);
+            box-shadow: inset 0 0 30px rgba(0,243,255,0.15), 0 0 35px rgba(188,19,254,0.15);
+            overflow: hidden;
+        }
+        .hero-orb::before {
+            content: '';
+            position: absolute;
+            inset: 12%;
+            border-radius: 50%;
+            border: 1px solid rgba(0,243,255,0.25);
+            box-shadow: 0 0 25px rgba(0,243,255,0.3);
+        }
+        .hero-orb::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle at center, rgba(255,255,255,0.85) 0 1px, transparent 1px),
+                              linear-gradient(90deg, transparent 49%, rgba(0,243,255,0.25) 50%, transparent 51%),
+                              linear-gradient(transparent 49%, rgba(188,19,254,0.2) 50%, transparent 51%);
+            background-size: 18px 18px, 100% 100%, 100% 100%;
+            opacity: 0.4;
+            animation: rotateGrid 20s linear infinite;
+        }
+        .orb-core {
+            position: absolute;
+            inset: 24%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,243,255,0.55), rgba(0,243,255,0.1) 45%, transparent 70%);
+            box-shadow: 0 0 40px rgba(0,243,255,0.7);
+            animation: pulse 3.5s ease-in-out infinite;
+        }
+        .orb-network {
+            position: absolute;
+            inset: 16%;
+            border-radius: 50%;
+            border: 1px dashed rgba(0,243,255,0.45);
+            animation: spin 22s linear infinite;
         }
 
-        .logout-btn {
-            background: transparent;
-            border: 1px solid var(--border-color);
-            color: var(--text-muted);
-            padding: 6px 12px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.75rem;
-            margin-left: 10px;
+        .course-card {
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
         }
-        .logout-btn:hover { color: #ff4444; border-color: #ff4444; }
+        .course-card:hover {
+            border-color: rgba(0,243,255,0.6);
+            box-shadow: 0 0 22px rgba(0,243,255,0.2), 0 0 35px rgba(188,19,254,0.15);
+        }
 
-        /* Login Gate Screen (Shown when logged out) */
-        #login-gate {
-            flex: 1;
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .reveal.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes pulse { 0%,100% { transform: scale(0.96); opacity: .7; } 50% { transform: scale(1.05); opacity: 1; } }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes rotateGrid { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #030305;
+            z-index: 9999;
             display: flex;
             flex-direction: column;
+            align-items: center;
             justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 40px;
-            background: radial-gradient(circle at center, #0d0d16 0%, #050508 100%);
+            transition: opacity 0.5s ease;
         }
 
-        .gate-card {
-            background-color: var(--panel-bg);
-            border: 1px solid var(--border-color);
-            padding: 50px 40px;
-            border-radius: 16px;
-            max-width: 500px;
-            width: 100%;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            align-items: center;
+        .galaxy-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            background: radial-gradient(circle at 50% 50%, #1a0b2e 0%, #020207 45%, #000 100%);
+        }
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-image: linear-gradient(rgba(0, 243, 255, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 243, 255, 0.04) 1px, transparent 1px);
+            background-size: 45px 45px;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        .matrix-rain {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+            opacity: 0.2;
+        }
+        .matrix-rain span {
+            position: absolute;
+            top: -10%;
+            font-size: 16px;
+            color: rgba(57, 255, 20, 0.8);
+            text-shadow: 0 0 6px rgba(57, 255, 20, 0.8);
+            animation: rain linear infinite;
+        }
+        @keyframes rain {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(112vh); }
         }
 
-        .gate-card h2 {
-            font-size: 1.8rem;
-            color: var(--text-main);
+        .company-marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+        }
+        .company-marquee-track {
+            display: inline-flex;
+            gap: 1rem;
+            padding: 0.25rem 0;
+            animation: marquee 30s linear infinite;
+        }
+        @keyframes marquee {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
         }
 
-        .gate-card h2 span {
-            color: var(--accent-green);
-        }
+        .badge-pill { border: 1px solid rgba(0,243,255,0.3); background: rgba(0,243,255,0.06); }
+        .career-pill { border: 1px solid rgba(188,19,254,0.35); background: rgba(188,19,254,0.08); }
+        .company-pill { min-width: 140px; border: 1px solid rgba(0,243,255,0.2); background: rgba(10, 15, 24, 0.7); text-align: center; }
 
-        .gate-card p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            line-height: 1.5;
-        }
-
-        .gate-login-btn {
-            background: var(--accent-green);
-            color: #000;
-            border: none;
-            padding: 14px 28px;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .gate-login-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 20px var(--accent-glow);
-        }
-
-        /* Main Workspace Layout (Hidden until logged in) */
+        /* Workspace LMS Specific Styles */
         .workspace {
-            display: none; /* Controlled via JS */
+            display: grid;
             grid-template-columns: 1fr 400px;
             flex: 1;
             height: calc(100vh - 65px);
         }
-
         @media (max-width: 1024px) {
-            .workspace {
-                grid-template-columns: 1fr;
-                height: auto;
-            }
+            .workspace { grid-template-columns: 1fr; height: auto; }
         }
-
-        /* Video Player Section */
         .player-container {
             padding: 25px;
             display: flex;
@@ -211,67 +215,20 @@
             overflow-y: auto;
             background: radial-gradient(circle at top left, #0d0d16 0%, #050508 100%);
         }
-
         .video-wrapper {
             position: relative;
             width: 100%;
-            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            padding-bottom: 56.25%;
             background-color: #000;
             border-radius: 12px;
             overflow: hidden;
             border: 1px solid var(--border-color);
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
-
         .video-wrapper iframe {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border: none;
+            top: 0; left: 0; width: 100%; height: 100%; border: none;
         }
-
-        .current-lesson-info {
-            background-color: var(--panel-bg);
-            border: 1px solid var(--border-color);
-            padding: 20px;
-            border-radius: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .lesson-details h2 {
-            font-size: 1.2rem;
-            margin-bottom: 6px;
-            color: var(--text-main);
-        }
-
-        .lesson-details p {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-        }
-
-        .complete-btn {
-            background-color: transparent;
-            border: 1px solid var(--border-color);
-            color: var(--text-muted);
-            padding: 10px 20px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 0.85rem;
-            transition: all 0.2s;
-        }
-
-        .complete-btn.completed {
-            background-color: var(--accent-glow);
-            border-color: var(--accent-green);
-            color: var(--accent-green);
-        }
-
-        /* Sidebar Playlist Section */
         .playlist-sidebar {
             background-color: var(--panel-bg);
             border-left: 1px solid var(--border-color);
@@ -280,7 +237,6 @@
             height: 100%;
             overflow: hidden;
         }
-
         .playlist-header {
             padding: 20px;
             border-bottom: 1px solid var(--border-color);
@@ -289,14 +245,8 @@
             justify-content: space-between;
             align-items: center;
         }
-
-        .playlist-header h3 {
-            font-size: 0.95rem;
-            font-weight: 600;
-        }
-
         .cert-trigger-btn {
-            background: var(--accent-green);
+            background: #39ff14;
             color: #000;
             border: none;
             padding: 6px 12px;
@@ -306,17 +256,8 @@
             cursor: pointer;
             display: none;
         }
-
-        .modules-container {
-            overflow-y: auto;
-            flex: 1;
-        }
-
-        /* Accordion Modules */
-        .module-group {
-            border-bottom: 1px solid var(--border-color);
-        }
-
+        .modules-container { overflow-y: auto; flex: 1; }
+        .module-group { border-bottom: 1px solid var(--border-color); }
         .module-title {
             padding: 15px 20px;
             background-color: #090910;
@@ -326,28 +267,10 @@
             align-items: center;
             font-weight: 600;
             font-size: 0.9rem;
-            transition: background 0.2s;
         }
-
-        .module-title:hover {
-            background-color: var(--hover-bg);
-        }
-
-        .module-title span {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-
-        .lesson-list {
-            display: none;
-            list-style: none;
-            background-color: var(--panel-bg);
-        }
-
-        .module-group.active .lesson-list {
-            display: block;
-        }
-
+        .module-title:hover { background-color: #141422; }
+        .lesson-list { display: none; list-style: none; background-color: var(--panel-bg); }
+        .module-group.active .lesson-list { display: block; }
         .lesson-item {
             padding: 12px 20px 12px 35px;
             font-size: 0.85rem;
@@ -356,185 +279,293 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            color: var(--text-muted);
-            transition: all 0.2s ease;
+            color: #8a8a9e;
         }
-
-        .lesson-item:hover {
-            background-color: var(--hover-bg);
-            color: var(--text-main);
-        }
-
-        .lesson-item.active {
-            background-color: var(--active-bg);
-            color: var(--accent-green);
-            border-left: 3px solid var(--accent-green);
-        }
-
-        .lesson-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .lesson-item svg {
-            width: 14px;
-            height: 14px;
-            fill: currentColor;
-            flex-shrink: 0;
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            border: 1px solid var(--text-muted);
-        }
-
-        .lesson-item.done .status-dot {
-            background-color: var(--accent-green);
-            border-color: var(--accent-green);
-            box-shadow: 0 0 6px var(--accent-green);
-        }
-
-        /* Certificate Modal */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.85);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-        }
-
-        .modal-content {
-            background: var(--panel-bg);
-            border: 1px solid var(--border-color);
-            padding: 30px;
-            border-radius: 12px;
-            max-width: 600px;
-            width: 90%;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .modal-content h2 { color: var(--accent-green); }
-        .modal-content canvas {
-            width: 100%;
-            height: auto;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 15px;
-            justify-content: center;
-        }
-
-        .action-btn {
-            background: var(--accent-green);
-            color: #000;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .close-btn {
-            background: transparent;
-            border: 1px solid var(--border-color);
-            color: var(--text-muted);
-            padding: 10px 20px;
-            border-radius: 6px;
-            cursor: pointer;
-        }
+        .lesson-item:hover { background-color: #141422; color: #fff; }
+        .lesson-item.active { background-color: #1a1a2e; color: #39ff14; border-left: 3px solid #39ff14; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid #8a8a9e; }
+        .lesson-item.done .status-dot { background-color: #39ff14; border-color: #39ff14; box-shadow: 0 0 6px #39ff14; }
 
         /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: var(--bg-color); }
-        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: rgba(0,243,255,0.3); border-radius: 4px; }
     </style>
 </head>
-<body>
+<body class="selection:bg-cyan-500/30">
 
-    <header>
-        <div class="brand">
-            <h1>Cybersecurity & Ethical Hacking <span>Masterclass</span></h1>
-        </div>
-        <div class="header-right">
-            <div class="course-meta" id="header-meta" style="display:none;">
-                <span id="lesson-count-display">0 Lessons</span>
-                <span>•</span>
-                <span>Lifetime Access</span>
-            </div>
-            <button id="header-login-btn" class="auth-btn" style="display:none;">Continue with Google</button>
-            <div id="user-profile" class="user-profile">
-                <img id="user-avatar" src="" alt="Avatar">
-                <span id="user-name"></span>
-                <button id="logout-btn" class="logout-btn">Logout</button>
-            </div>
-        </div>
-    </header>
+    <div id="loader">
+        <h1 class="font-cyber text-2xl md:text-3xl mb-4 tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-600 animate-pulse text-center px-4">MORTAL TECH SCHOOL</h1>
+        <div class="w-56 h-1 bg-gray-800 rounded-full overflow-hidden"><div id="progress" class="h-full bg-cyan-500 w-0 transition-all duration-200"></div></div>
+        <p class="mt-4 text-[11px] tracking-[0.25em] uppercase text-gray-400">Initializing Cyber Environment...</p>
+    </div>
 
-    <div id="login-gate">
-        <div class="gate-card">
-            <h2>Access <span>Masterclass</span></h2>
-            <p>Please authenticate with your Google account to unlock course modules, track your progress, and earn an automated certificate upon completion.</p>
-            <button id="gate-login-btn" class="gate-login-btn">
-                <svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.9C6.2 7.1 8.9 5 12 5z"/><path fill="currentColor" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/><path fill="currentColor" d="M5.3 14.8c-.2-.8-.4-1.7-.4-2.8s.2-2 .4-2.8L1.6 6.3C.6 8.3 0 10.6 0 13s.6 4.7 1.6 6.7l3.7-2.9z"/><path fill="currentColor" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5.3L1.6 15.9C3.5 19.7 7.4 23 12 23z"/></svg>
-                Continue with Google
+    <!-- Background Layers -->
+    <div class="galaxy-bg"></div>
+    <div class="grid-overlay"></div>
+    <div class="matrix-rain" id="matrixRain"></div>
+
+    <!-- Top Navigation Bar with Dynamic Auth & Profile Controls -->
+    <nav class="fixed w-full z-40 glass border-b border-white/10 px-4 md:px-10 py-3 flex justify-between items-center">
+        <a href="#home" class="font-cyber text-lg md:text-xl tracking-tighter text-cyan-400 font-bold">Mortal Tech School</a>
+        
+        <div class="hidden lg:flex space-x-6 text-xs uppercase tracking-widest font-bold items-center">
+            <a href="#home" class="hover:text-cyan-400 transition py-2">Home</a>
+            <a href="#terminal" class="hover:text-cyan-400 transition py-2">Cyber Terminal</a>
+            <a href="#roadmap" class="hover:text-cyan-400 transition py-2">Roadmap</a>
+            <a href="#courses" class="hover:text-cyan-400 transition py-2">Courses</a>
+            <a href="#vault" class="hover:text-cyan-400 transition py-2">Resource Vaults</a>
+            <a href="https://community.mortaltechschool.in/" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-400 transition py-2">Community</a>
+            
+            <!-- Dynamic Navigation Enroll / Continue Study Button -->
+            <button id="navCtaBtn" onclick="handleNavCtaClick()" class="cta-glow px-5 py-2 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-bold text-xs">
+                Explore Academy
             </button>
+
+            <!-- User Profile Dropdown / Pill (Hidden until logged in) -->
+            <div id="userProfilePill" class="hidden items-center gap-3 bg-black/60 border border-cyan-500/40 px-3 py-1.5 rounded-full">
+                <img id="userAvatarImg" src="" alt="Avatar" class="w-7 h-7 rounded-full border border-cyan-400 object-cover">
+                <span id="userNameSpan" class="text-xs text-cyan-300 font-bold">Student</span>
+                <button onclick="handleLogout()" class="text-[10px] text-red-400 hover:underline ml-1">Logout</button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobileMenuBtn" aria-label="Toggle navigation menu" class="lg:hidden p-2 text-cyan-400 focus:outline-none">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+    </nav>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-lg flex flex-col justify-center items-center space-y-6 text-lg uppercase tracking-wider font-cyber transform translate-x-full transition-transform duration-300 lg:hidden">
+        <button id="closeMenuBtn" aria-label="Close navigation menu" class="absolute top-6 right-6 text-2xl text-cyan-400 p-2">✕</button>
+        <a href="#home" class="mobile-nav-link hover:text-cyan-400 transition">Home</a>
+        <a href="#terminal" class="mobile-nav-link hover:text-cyan-400 transition">Cyber Terminal</a>
+        <a href="#courses" class="mobile-nav-link hover:text-cyan-400 transition">Courses</a>
+        <button onclick="handleNavCtaClick(); toggleMobileMenu();" class="cta-glow px-8 py-3 rounded-full bg-cyan-400 text-black font-bold text-sm">
+            Access Portal
+        </button>
+    </div>
+
+    <!-- ================= VIEW 1: LANDING & CATALOG VIEW ================= -->
+    <div id="landing-view">
+        <!-- Hero Section -->
+        <section id="home" class="min-h-screen flex items-center justify-center pt-28 pb-16 text-center px-4 sm:px-6">
+            <div class="max-w-4xl mx-auto">
+                <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 text-[10px] sm:text-xs uppercase tracking-[0.255em] text-cyan-300">
+                    <span>⚡ Official Mortal Tech School Portal</span>
+                </div>
+                
+                <div class="hero-orb reveal">
+                    <div class="orb-network"></div>
+                    <div class="orb-core"></div>
+                </div>
+
+                <h1 class="text-3xl sm:text-5xl md:text-6xl font-cyber font-black mb-6 leading-tight uppercase">
+                    <span class="inline-block text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-cyan-400 to-purple-500 neon-text">Master Cybersecurity &amp; AI.</span><br>
+                    <span class="text-white/90">Secure The Future.</span>
+                </h1>
+                
+                <p class="text-gray-400 text-sm sm:text-base md:text-lg mb-8 max-w-2xl mx-auto">A premium cybersecurity learning platform for students, career builders, and future-ready tech leaders.</p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <button onclick="scrollToCourses()" class="cta-glow w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-bold rounded-full text-sm transition">Explore All Courses</button>
+                    <button id="heroMainCta" onclick="handleNavCtaClick()" class="w-full sm:w-auto px-8 py-4 border border-cyan-500 text-cyan-400 font-bold rounded-full hover:bg-cyan-500/10 transition text-sm flex items-center justify-center gap-2">
+                        <span>⚡ Enroll / Continue Study</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Browser CTF Terminal Sandbox -->
+        <section id="terminal" class="py-16 px-4 sm:px-6 max-w-5xl mx-auto reveal">
+            <div class="glass border border-cyan-500/50 rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+                <div class="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
+                    <div class="flex items-center gap-2">
+                        <span class="h-3 w-3 rounded-full bg-red-500 inline-block"></span>
+                        <span class="h-3 w-3 rounded-full bg-yellow-500 inline-block"></span>
+                        <span class="h-3 w-3 rounded-full bg-green-500 inline-block"></span>
+                        <span class="ml-2 font-mono text-xs text-gray-400 font-bold">mortal-terminal-v2.6 ~ root@mts-academy</span>
+                    </div>
+                </div>
+                <div id="terminalBody" class="font-mono text-xs sm:text-sm text-cyan-400 space-y-2 h-48 overflow-y-auto leading-relaxed pr-2">
+                    <p class="text-gray-400">⚡ Welcome to Mortal Tech School Shell. Type <span class="text-white font-bold bg-white/10 px-1.5 py-0.5 rounded">help</span> for commands.</p>
+                </div>
+                <div class="mt-4 flex items-center gap-2 border-t border-white/10 pt-3">
+                    <span class="text-green-400 font-mono text-sm font-bold">root@mts:~$</span>
+                    <input id="termInput" type="text" placeholder="Type a command (help, scan, whois)..." class="w-full bg-transparent font-mono text-sm text-white focus:outline-none placeholder-gray-600" autocomplete="off">
+                </div>
+            </div>
+        </section>
+
+        <!-- Roadmap -->
+        <section id="roadmap" class="py-20 px-4 sm:px-6 max-w-7xl mx-auto reveal">
+            <div class="text-center mb-16">
+                <p class="text-cyan-300 uppercase tracking-[0.3em] text-xs mb-2">Zero to Hero Pathway</p>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-cyber section-title text-white">Your Cybersecurity Career Roadmap</h2>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div onclick="openBootcampWorkspace()" class="glass p-6 border-l-4 border-cyan-400 flex flex-col justify-between hover:scale-105 transition cursor-pointer group">
+                    <div>
+                        <span class="text-3xl font-cyber font-bold text-cyan-400">01</span>
+                        <h3 class="font-cyber text-lg text-white mt-2 mb-2">Foundations &amp; Lab</h3>
+                        <p class="text-xs text-gray-400">VirtualBox setup, Kali Linux command line mastery, networking fundamentals.</p>
+                    </div>
+                    <span class="text-[10px] text-cyan-300 font-mono mt-4 underline font-bold">Open Study Workspace &rarr;</span>
+                </div>
+                <div onclick="openBootcampWorkspace()" class="glass p-6 border-l-4 border-purple-400 flex flex-col justify-between hover:scale-105 transition cursor-pointer group">
+                    <div>
+                        <span class="text-3xl font-cyber font-bold text-purple-400">02</span>
+                        <h3 class="font-cyber text-lg text-white mt-2 mb-2">OSINT &amp; Recon</h3>
+                        <p class="text-xs text-gray-400">Sock Puppets, digital footprint discovery, satellite investigations.</p>
+                    </div>
+                    <span class="text-[10px] text-purple-300 font-mono mt-4 underline font-bold">Open Study Workspace &rarr;</span>
+                </div>
+                <div onclick="openBootcampWorkspace()" class="glass p-6 border-l-4 border-pink-400 flex flex-col justify-between hover:scale-105 transition cursor-pointer group">
+                    <div>
+                        <span class="text-3xl font-cyber font-bold text-pink-400">03</span>
+                        <h3 class="font-cyber text-lg text-white mt-2 mb-2">Web App Pentest</h3>
+                        <p class="text-xs text-gray-400">OWASP Top 10 vulnerabilities, manual SQL injection, Burp Suite.</p>
+                    </div>
+                    <span class="text-[10px] text-pink-300 font-mono mt-4 underline font-bold">Open Study Workspace &rarr;</span>
+                </div>
+                <div onclick="openBootcampWorkspace()" class="glass p-6 border-l-4 border-green-400 flex flex-col justify-between hover:scale-105 transition cursor-pointer group">
+                    <div>
+                        <span class="text-3xl font-cyber font-bold text-green-400">04</span>
+                        <h3 class="font-cyber text-lg text-white mt-2 mb-2">Mobile &amp; Bounty</h3>
+                        <p class="text-xs text-gray-400">Android app reverse engineering with Jadx/Drozer, bug hunting.</p>
+                    </div>
+                    <span class="text-[10px] text-green-300 font-mono mt-4 underline font-bold">Open Study Workspace &rarr;</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Courses & Bootcamp Section following handwritten workflow -->
+        <section id="courses" class="py-20 px-4 sm:px-6 max-w-7xl mx-auto reveal">
+            <div class="text-center mb-10">
+                <p class="text-cyan-300 uppercase tracking-[0.3em] text-xs mb-2">Cyber Training Modules</p>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-cyber section-title text-white">Explore Bootcamp &amp; Masterclass</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <!-- Bootcamp Card -->
+                <article class="course-card glass p-6 border border-cyan-500/40 flex flex-col justify-between">
+                    <div>
+                        <div class="mb-4 overflow-hidden rounded-xl border border-cyan-500/30 aspect-video relative">
+                            <img src="https://media-cdn.cosmofeed.com/chat/Create-a-premium-minimalist-course-cover-image-for--Ethical---Unethical-Hacking--Cybersecurity---Digital-Forensics-Bootcamp-2026-23-08-07-04-38.png" alt="Bootcamp Cover" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] uppercase tracking-[0.25em] text-cyan-300">Flagship Track</span>
+                            <span class="badge-pill px-3 py-1 rounded-full text-[10px]">199 Lessons</span>
+                        </div>
+                        <div class="mb-3 flex items-center gap-2">
+                            <span class="font-cyber text-lg text-cyan-300 font-bold">₹999</span>
+                            <span class="text-xs text-gray-500 line-through">₹6,999</span>
+                            <span class="rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] text-emerald-400 font-bold">85% OFF</span>
+                        </div>
+                        <h3 class="font-cyber text-lg text-white mb-2 leading-tight">Unethical/Ethical Hacking, Cybersecurity & Forensics Bootcamp</h3>
+                        <p class="text-sm text-gray-400 mb-6">Complete Zero to Hero Training. Pay via Razorpay, sign in with Google, and unlock lifetime study materials.</p>
+                    </div>
+                    <button onclick="handleEnrollOrStudy()" id="cardEnrollBtn" class="cta-glow inline-flex items-center justify-center w-full rounded-full bg-cyan-400 text-black font-bold py-3.5 text-sm">
+                        Enroll Now &amp; Pay via Razorpay
+                    </button>
+                </article>
+
+                <!-- Vault Card -->
+                <article class="course-card glass p-6 border border-purple-500/40 flex flex-col justify-between">
+                    <div>
+                        <div class="mb-4 overflow-hidden rounded-xl border border-purple-500/30 aspect-video relative">
+                            <img src="https://media-cdn.cosmofeed.com/chat/ethical-hacking-and-cyber-security-2026-29-04-10-58-54.png?w=640&q=75" alt="Vault" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] uppercase tracking-[0.25em] text-purple-300">Immortal Vault</span>
+                            <span class="badge-pill px-3 py-1 rounded-full text-[10px]">900+ Tools</span>
+                        </div>
+                        <div class="mb-3 flex items-center gap-2">
+                            <span class="font-cyber text-lg text-purple-300 font-bold">₹199</span>
+                            <span class="text-xs text-gray-500 line-through">₹497</span>
+                        </div>
+                        <h3 class="font-cyber text-lg text-white mb-2 leading-tight">IMMORTAL OSINT Vault – 900+ Categorized Tools</h3>
+                        <p class="text-sm text-gray-400 mb-6">Command center for digital investigation divided into specialized categories.</p>
+                    </div>
+                    <button onclick="handleEnrollOrStudy()" class="cta-glow inline-flex items-center justify-center w-full rounded-full bg-purple-500 text-white font-bold py-3.5 text-sm">
+                        Get Access Now
+                    </button>
+                </article>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-white/10 py-10 px-4 sm:px-6 mt-12 text-center text-xs text-gray-400">
+            <p>&copy; Mortal Tech School. All rights reserved. • Contact: mortaltechschool@gmail.com</p>
+        </footer>
+    </div>
+
+
+    <!-- ================= VIEW 2: AUTH / LOGIN GATE VIEW ================= -->
+    <div id="login-gate-view" class="hidden flex-1 flex flex-col justify-center items-center text-center p-6 min-h-[80vh]">
+        <div class="sales-card glass p-8 rounded-2xl max-w-md w-full border border-cyan-500/40">
+            <h2 class="font-cyber text-2xl text-white mb-2">Student <span>Authentication</span></h2>
+            <p class="text-sm text-gray-400 mb-6">Sign in with your Google account to access your study materials and saved learning progress.</p>
+            <button onclick="triggerGoogleLogin()" class="cta-glow w-full bg-cyan-400 text-black font-bold py-3.5 rounded-xl flex items-center justify-center gap-3">
+                <span>Continue with Google</span>
+            </button>
+            <button onclick="backToLanding()" class="mt-4 text-xs text-gray-400 underline hover:text-white">← Back to Home</button>
         </div>
     </div>
 
-    <div id="workspace-container" class="workspace">
+
+    <!-- ================= VIEW 3: LMS STUDY WORKSPACE VIEW ================= -->
+    <div id="study-workspace-view" class="hidden workspace">
         <div class="player-container">
             <div class="video-wrapper">
                 <iframe id="main-video-player" src="" title="Course Video Player" allowfullscreen></iframe>
             </div>
-            <div class="current-lesson-info">
-                <div class="lesson-details">
-                    <h2 id="current-title">Select a lesson to start learning</h2>
-                    <p id="current-module-tracker">Module 1</p>
+            <div class="current-lesson-info flex justify-between items-center bg-black/40 border border-white/10 p-4 rounded-xl">
+                <div>
+                    <h2 id="current-title" class="text-lg font-bold text-white">Select a lesson</h2>
+                    <p id="current-module-tracker" class="text-xs text-gray-400">Module 1</p>
                 </div>
-                <button id="mark-complete-btn" class="complete-btn">Mark as Complete</button>
+                <button id="mark-complete-btn" class="px-4 py-2 rounded-lg border border-cyan-500/50 text-cyan-400 font-bold text-xs hover:bg-cyan-500/10 transition">Mark as Complete</button>
             </div>
+            <button onclick="backToLanding()" class="text-xs text-cyan-300 underline text-left">&larr; Return to Main Site</button>
         </div>
 
         <div class="playlist-sidebar">
-            <div class="playlist-header">
-                <h3>Course Content</h3>
+            <div class="playlist-header flex justify-between items-center">
+                <h3 class="font-cyber text-sm font-bold">Course Content</h3>
                 <button id="claim-cert-btn" class="cert-trigger-btn">Claim Certificate</button>
             </div>
             <div class="modules-container" id="modules-root"></div>
         </div>
     </div>
 
-    <div id="cert-modal" class="modal-overlay">
-        <div class="modal-content">
-            <h2>🎉 Congratulations!</h2>
-            <p>You have successfully completed all modules of the masterclass.</p>
-            <canvas id="cert-canvas" width="800" height="600"></canvas>
-            <div class="modal-actions">
-                <button id="download-cert" class="action-btn">Download Certificate</button>
-                <button id="close-modal" class="close-btn">Close</button>
+
+    <!-- ================= CERTIFICATE MODAL ================= -->
+    <div id="cert-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="glass border border-cyan-500/50 rounded-2xl max-w-2xl w-full p-6 text-center">
+            <h2 class="font-cyber text-xl text-cyan-400 mb-2">🎉 Congratulations!</h2>
+            <p class="text-xs text-gray-300 mb-4">You have completed all masterclass modules.</p>
+            <canvas id="cert-canvas" width="800" height="600" class="w-full rounded-lg border border-white/10 mb-4"></canvas>
+            <div class="flex justify-center gap-4">
+                <button onclick="downloadCertificate()" class="px-6 py-2.5 rounded-xl bg-cyan-400 text-black font-bold text-xs">Download Certificate</button>
+                <button onclick="closeCertModal()" class="px-6 py-2.5 rounded-xl border border-white/20 text-gray-300 text-xs">Close</button>
             </div>
         </div>
     </div>
 
+
+    <!-- ================= SCRIPT LOGIC ================= -->
     <script>
+        // Supabase Configuration
         const SUPABASE_URL = 'https://uobqastcncpeflahtgyz.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_hehK7-pgTqZxEPLq1lXXaw_VrFndzXp';
-
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Razorpay Live Key
+        const RAZORPAY_KEY_ID = "rzp_live_TYTD6mVLSZ79Li";
 
         let currentUser = null;
         let completedLessons = new Set();
@@ -549,32 +580,7 @@
                     { title: "Why the World Needs You to Learn Cybersecurity", src: "https://www.youtube.com/embed/DpEQif4Z-MQ" },
                     { title: "Why Cybersecurity Matters", src: "https://www.youtube.com/embed/oyCXxIZwTsc" },
                     { title: "Protect Your Digital World", src: "https://www.youtube.com/embed/dW_NPghEKoA" },
-                    { title: "What is Cybersecurity? Complete Beginner Friendly Explanation", src: "https://www.youtube.com/embed/irtZEwarMhc" },
-                    { title: "Cyber Security vs Information Security: What's the Difference?", src: "https://www.youtube.com/embed/irtZEwarMhc" },
-                    { title: "Cybersecurity Domains Explained: Which One Is Right for You?", src: "https://www.youtube.com/embed/z8x6neFKEXg" },
-                    { title: "What Does a Cybersecurity Expert Actually Do? (Beginner Guide)", src: "https://www.youtube.com/embed/Gc7YwWfPz8M" },
-                    { title: "Why Cybersecurity Professionals Are Essential for Every Company", src: "https://www.youtube.com/embed/QQvE0sNb-uc" },
-                    { title: "Cyber Security Stats That Will Shock You!", src: "https://www.youtube.com/embed/m28-pamhC_s" },
-                    { title: "Computer Security Explained Simply", src: "https://www.youtube.com/embed/m_nAuo4j4wk" },
-                    { title: "History of Cybercrime: From Early Hacking to Modern Attacks", src: "https://www.youtube.com/embed/HKCa8cfjZLw" },
-                    { title: "The Fascinating History of Cybersecurity: From Viruses to AI Threats", src: "https://www.youtube.com/embed/d2CHilDqY6M" },
-                    { title: "The Rise of Cybercrime & The Digital Threat Growing Every Day", src: "https://www.youtube.com/embed/1Kl3Ap3C_bY" },
-                    { title: "Inside the Hacker Mindset: What Motivates People to Commit Cybercrime?", src: "https://www.youtube.com/embed/h3PITywtk7o" },
-                    { title: "What Is Hacking? White Hat vs Black Hat vs Grey Hat Hackers", src: "https://www.youtube.com/embed/1jhy75TZeE4" },
-                    { title: "Who Is an Ethical Hacker? The Real Heroes of Cybersecurity", src: "https://www.youtube.com/embed/fY6OLwRrzJ0" },
-                    { title: "Top Skills Every Ethical Hacker Must Learn", src: "https://www.youtube.com/embed/uDdg2xFX8BU" },
-                    { title: "50 Cybersecurity Terms Every Beginner Must Know", src: "https://www.youtube.com/embed/nayGRoK2Psk" },
-                    { title: "Cybersecurity Threats & Types of Attacks Explained", src: "https://www.youtube.com/embed/NEmaEf_5aGo" },
-                    { title: "Know How Hackers Target Systems: These 8 Attacks Fool Millions", src: "https://www.youtube.com/embed/8ZimmIrKzKU" },
-                    { title: "Identity Theft Explained: How to Protect Yourself Online", src: "https://www.youtube.com/embed/wC1tRbGjEko" },
-                    { title: "Tackling Cybercrime: How We Fight Digital Threats", src: "https://www.youtube.com/embed/h9_xGZEXTfk" },
-                    { title: "Stop Hackers in Their Tracks: The Ultimate Cyber Defense Guide!", src: "https://www.youtube.com/embed/Pv66riM8UHU" },
-                    { title: "Networking Full Walkthrough & Basics of Network Terminology", src: "https://www.youtube.com/embed/hz5mKUG0CCo" },
-                    { title: "Types of Network Attacks Explained & Complete Security Guide", src: "https://www.youtube.com/embed/TSyvhAB9HZY" },
-                    { title: "Public WiFi Dangers Explained: Why Free Internet Isn't Free", src: "https://www.youtube.com/embed/-3U6uo9d0NM" },
-                    { title: "VPN Explained in 3 Minutes & DNS Basics Everyone Should Know", src: "https://www.youtube.com/embed/uN9nOsXxIqE" },
-                    { title: "What Is a Firewall? Network Security Controls & IDS Explained", src: "https://www.youtube.com/embed/4-Vx7aW2Gmg" },
-                    { title: "MITRE ATT&CK Framework & Shield Explained for Beginners", src: "https://www.youtube.com/embed/ZQ-RkmQvsfo" }
+                    { title: "What is Cybersecurity? Complete Beginner Friendly Explanation", src: "https://www.youtube.com/embed/irtZEwarMhc" }
                 ]
             },
             {
@@ -582,188 +588,143 @@
                 lessons: [
                     { title: "Virtual Machines Explained: Why Every Hacker Uses Them", src: "https://www.youtube.com/embed/3ONK1hTJRmo" },
                     { title: "How to Download & Install VirtualBox on Windows", src: "https://www.youtube.com/embed/HXi0wje7Xis" },
-                    { title: "How to Install Kali Linux on VirtualBox (Complete Guide)", src: "https://www.youtube.com/embed/FhpEjtCRTx8" },
-                    { title: "Kali Linux Beginner Setup Guide + Essential Terminal Commands", src: "https://www.youtube.com/embed/5hQgaxAVFag" },
-                    { title: "Level Up Your Terminal Skills: Advanced Kali Linux Commands", src: "https://www.youtube.com/embed/JTOsA8__HSw" },
-                    { title: "Download and Install Metasploitable for Practice", src: "https://www.youtube.com/embed/HUAoFrtX2IV" },
-                    { title: "Setting Up a Vulnerable Target Machine (Metasploitable Guide)", src: "https://www.youtube.com/embed/x6Ot3fyalYg" },
-                    { title: "How to Install OWASP BWA & DVWA on VirtualBox", src: "https://www.youtube.com/embed/0J5iW-e7i60" }
-                ]
-            },
-            {
-                module: "Module 3: Cryptography, Malware & Steganography",
-                lessons: [
-                    { title: "What is Cryptography? Explained Simply with Real Examples", src: "https://www.youtube.com/embed/nW8RhnI2ILs" },
-                    { title: "Secret Codes of the Web: How Modern Ciphers Work", src: "https://www.youtube.com/embed/v7KgNyuwacA" },
-                    { title: "Symmetric Encryption Explained: AES, DES & Real-World Examples", src: "https://www.youtube.com/embed/OxE4LojTsUA" },
-                    { title: "Asymmetric Encryption & The Genius Math That Secures the Internet", src: "https://www.youtube.com/embed/KEhGeGwx2fY" },
-                    { title: "Diffie-Hellman: How Two Strangers Share a Secret Code", src: "https://www.youtube.com/embed/WMJs-ob_ac" },
-                    { title: "How Websites Hide Your Passwords & What is Hashing", src: "https://www.youtube.com/embed/9NlKp1rm7MQ" },
-                    { title: "Digital Signatures & Brute Force Password Cracking Explained", src: "https://www.youtube.com/embed/LkDeGLSgVwU" },
-                    { title: "What is Malware? Ultimate Beginner's Guide to Cyber Threats", src: "https://www.youtube.com/embed/Vr7D7FRX76A" },
-                    { title: "How Computer Viruses & Trojans ACTUALLY Work", src: "https://www.youtube.com/embed/3S5x9Lw3P4k" },
-                    { title: "Keyloggers, Botnets & Zombie Computers Explained", src: "https://www.youtube.com/embed/tw38I-58SWk" },
-                    { title: "DDoS Attacks Explained: How Hackers Crash Massive Websites", src: "https://www.youtube.com/embed/FUlsqJilYkY" },
-                    { title: "Ransomware Explained: How Hackers Lock Files for Money", src: "https://www.youtube.com/embed/sqoKEorTgXo" },
-                    { title: "How to Hide Secret Files Inside Images (Steganography)", src: "https://www.youtube.com/embed/-qM41uXMNuM" }
-                ]
-            },
-            {
-                module: "Module 4: Digital Investigation & OSINT",
-                lessons: [
-                    { title: "What Is OSINT? The Secret Skill Used by Investigators & Hackers", src: "https://www.youtube.com/embed/gLgZyGgE9mI" },
-                    { title: "Introduction to Sock Puppets for OSINT Investigations", src: "https://www.youtube.com/embed/oTyGV_xcW0A" },
-                    { title: "How to Access the Dark Web Safely Using Tor Browser", src: "https://www.youtube.com/embed/FfEnVmMqpqI" },
-                    { title: "Google Dorking Explained: Search Engine Operators Every Researcher Must Know", src: "https://www.youtube.com/embed/knCzvel3u5Q" },
-                    { title: "400+ OSINT Tools Hidden in ONE Site (OSINT Framework)", src: "https://www.youtube.com/embed/2XXXpaTPndA" },
-                    { title: "Username & Social Media OSINT: Find Every Account Instantly", src: "https://www.youtube.com/embed/Zt0EL2pZ-5g" },
-                    { title: "Twitter & Tinder OSINT: Find Hidden Information Like a Pro", src: "https://www.youtube.com/embed/wRIsQvVUscQ" },
-                    { title: "Discover Email Addresses Using theHarvester & Hunter.io", src: "https://www.youtube.com/embed/ffHfwgilC2M" },
-                    { title: "Website OSINT: Discover Subdomains with Sublist3r", src: "https://www.youtube.com/embed/Ag02ivtmiEg" },
-                    { title: "How Anyone Can Find Your IP Address & Locate Hackers", src: "https://www.youtube.com/embed/c3M-UwMsWRQ" },
-                    { title: "Art of Finding Any Picture's Location & Satellite OSINT", src: "https://www.youtube.com/embed/28bckGcZRUA" },
-                    { title: "Information Gathering Using Maltego (Part 1 & 2)", src: "https://www.youtube.com/embed/5Lbbm6eAn5g" }
-                ]
-            },
-            {
-                module: "Module 5: Network & Vulnerability Scanning",
-                lessons: [
-                    { title: "Top Ethical Hacking Techniques & 5 Stages of Penetration Testing", src: "https://www.youtube.com/embed/tBPaWj2cW7w" },
-                    { title: "What Is A Vulnerability Assessment? Complete Beginner Guide", src: "https://www.youtube.com/embed/5afiDzc9j_0" },
-                    { title: "See Who’s Connected to Your Network with Netdiscover", src: "https://www.youtube.com/embed/0ASK-uSfjd8" },
-                    { title: "Network Scanning Concepts & Using Nmap for Network Scanning", src: "https://www.youtube.com/embed/RkJ12BGqnjU" },
-                    { title: "Using Nmap for Enumeration & Port Discovery", src: "https://www.youtube.com/embed/yPndRs90TQI" },
-                    { title: "How Professionals Scan for Network Weaknesses (Nessus Tutorial)", src: "https://www.youtube.com/embed/eRFVg3eQzoY" },
-                    { title: "Breach and Attack Simulation & Infection Monkey Explained", src: "https://www.youtube.com/embed/RvztONr576c" }
-                ]
-            },
-            {
-                module: "Module 6: Web Application & OWASP Top 10",
-                lessons: [
-                    { title: "The Biggest Security Flaws on the Internet (OWASP Top 10)", src: "https://www.youtube.com/embed/C08W8gC5XFk" },
-                    { title: "The Ultimate Hacker Tool: Setting Up Burp Suite for Beginners", src: "https://www.youtube.com/embed/W0MCy99zZiU" },
-                    { title: "WordPress Vulnerabilities: WPScan & Red Hawk Tutorial", src: "https://www.youtube.com/embed/i44SY_PYles" },
-                    { title: "How Hackers Guess Passwords Automatically (BurpSuite Intruder)", src: "https://www.youtube.com/embed/aiHnfDppcFE" },
-                    { title: "Cross-Site Scripting (XSS) Explained for Absolute Beginners", src: "https://www.youtube.com/embed/Xe1y7s1SHiM" },
-                    { title: "Stealing Session Cookies: Intermediate XSS Exploitation", src: "https://www.youtube.com/embed/xKCe_SKJoDM" },
-                    { title: "SQL Injection Explained: The Website Hack That Still Works", src: "https://www.youtube.com/embed/ionDvxTt-cQ" },
-                    { title: "Hands-on Hacking: How to Perform Manual SQL Injection", src: "https://www.youtube.com/embed/XRCem2qjoVs" },
-                    { title: "Command Execution & File Upload Exploits", src: "https://www.youtube.com/embed/3kDixZ7mcbY" },
-                    { title: "CSRF Attacks Explained Simply", src: "https://www.youtube.com/embed/2xSNKaMlPjQ" }
-                ]
-            },
-            {
-                module: "Module 7: Social, Client & Cloud Exploitation",
-                lessons: [
-                    { title: "Social Engineering: How Hackers Manipulate Human Psychology", src: "https://www.youtube.com/embed/6PQvC3ZExwk" },
-                    { title: "Phishing Explained: The Online Scam That Tricks Millions", src: "https://www.youtube.com/embed/mrC3IA2l430" },
-                    { title: "Phishing Attack Demo & HTTrack Website Copying Tool", src: "https://www.youtube.com/embed/5z8jbyGx7gk" },
-                    { title: "Watch a Hacker Steal Passwords in Real-Time (BeEF Project Demo)", src: "https://www.youtube.com/embed/fV-tUGg6kE0" },
-                    { title: "Metasploit Attack Explained & Cloud Ethical Hacking", src: "https://www.youtube.com/embed/2fYokdXyC5k" }
-                ]
-            },
-            {
-                module: "Module 8: Android Pentesting Specialization",
-                lessons: [
-                    { title: "Android Pentesting Roadmap & Architecture Explained", src: "https://www.youtube.com/embed/tvq9TTi9GxM" },
-                    { title: "Android File System & What's Inside an APK File", src: "https://www.youtube.com/embed/gMiewrLii-k" },
-                    { title: "How to Extract APK Files & App Verification Explained", src: "https://www.youtube.com/embed/nxFW-GoiRAQ" },
-                    { title: "ADB Explained: Android Debug Bridge for Beginners", src: "https://www.youtube.com/embed/5ZhyDc3zGAk" },
-                    { title: "Android Static Analysis Using MobSF & JADX GUI", src: "https://www.youtube.com/embed/isoh97ZyEpE" },
-                    { title: "Android Shared Preferences Vulnerability & Logcat Leaks", src: "https://www.youtube.com/embed/jWdQQ93Rvn4" },
-                    { title: "Android Pentesting with Drozer: Beginner Security Guide", src: "https://www.youtube.com/embed/xBTc5ZWuSaw" },
-                    { title: "Android SSL Pinning Bypass Using APK-MITM & Frida", src: "https://www.youtube.com/embed/3:04" }
-                ]
-            },
-            {
-                module: "Module 9: Professional Bug Bounty",
-                lessons: [
-                    { title: "What Are Bug Bounty Programs? Get Paid to Find Bugs", src: "https://www.youtube.com/embed/YENQ6KF4gzQ" },
-                    { title: "Bug Bounty Explained in 3 Minutes & Essential Terms", src: "https://www.youtube.com/embed/9azF-YpOkSI" },
-                    { title: "Best Bug Bounty Platforms for Beginners in 2026", src: "https://www.youtube.com/embed/DvuBOAup1HE" },
-                    { title: "Android Pentesting Checklist: Complete Beginner Guide", src: "https://www.youtube.com/embed/DhKzHmDz4rM" },
-                    { title: "My Android Bug Bounty Journey: Lessons, Mistakes & Tips", src: "https://www.youtube.com/embed/OW86UcU1-IM" }
+                    { title: "How to Install Kali Linux on VirtualBox", src: "https://www.youtube.com/embed/FhpEjtCRTx8" }
                 ]
             }
         ];
 
-        // Trigger Google OAuth sign-in
-        async function handleLogin() {
+        // Loader
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            const progress = document.getElementById('progress');
+            let w = 0;
+            const iv = setInterval(() => {
+                w += 25;
+                progress.style.width = w + '%';
+                if(w >= 100) {
+                    clearInterval(iv);
+                    loader.style.opacity = '0';
+                    setTimeout(() => loader.style.display = 'none', 400);
+                }
+            }, 50);
+            initAuth();
+        });
+
+        // Auth State Handler
+        async function initAuth() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            updateUI(session);
+            supabaseClient.auth.onAuthStateChange((_, sess) => updateUI(sess));
+        }
+
+        function updateUI(session) {
+            currentUser = session?.user || null;
+            const navCta = document.getElementById('navCtaBtn');
+            const heroCta = document.getElementById('heroMainCta');
+            const cardEnroll = document.getElementById('cardEnrollBtn');
+            const userPill = document.getElementById('userProfilePill');
+
+            if (currentUser) {
+                const name = currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || 'Student';
+                const avatar = currentUser.user_metadata?.avatar_url || currentUser.user_metadata?.picture || '';
+                
+                document.getElementById('userNameSpan').textContent = name;
+                if(avatar) document.getElementById('userAvatarImg').src = avatar;
+
+                userPill.classList.remove('hidden');
+                userPill.classList.add('flex');
+
+                navCta.textContent = "Continue Study ⚡";
+                heroCta.innerHTML = "<span>⚡ Access Study Workspace</span>";
+                cardEnroll.textContent = "Continue Study &rarr;";
+            } else {
+                userPill.classList.remove('flex');
+                userPill.classList.add('hidden');
+
+                navCta.textContent = "Explore Academy";
+                heroCta.innerHTML = "<span>⚡ Enroll / Continue Study</span>";
+                cardEnroll.textContent = "Enroll Now & Pay via Razorpay";
+            }
+        }
+
+        // Workflow Handler: Enroll -> Razorpay -> Google Login -> Study Workspace
+        function handleEnrollOrStudy() {
+            if (currentUser) {
+                openBootcampWorkspace();
+            } else {
+                triggerRazorpayPayment();
+            }
+        }
+
+        function handleNavCtaClick() {
+            if (currentUser) {
+                openBootcampWorkspace();
+            } else {
+                document.getElementById('landing-view').classList.add('hidden');
+                document.getElementById('login-gate-view').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function backToLanding() {
+            document.getElementById('login-gate-view').classList.add('hidden');
+            document.getElementById('study-workspace-view').classList.add('hidden');
+            document.getElementById('landing-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openBootcampWorkspace() {
+            if (!currentUser) {
+                document.getElementById('landing-view').classList.add('hidden');
+                document.getElementById('login-gate-view').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('landing-view').classList.add('hidden');
+            document.getElementById('login-gate-view').classList.add('hidden');
+            document.getElementById('study-workspace-view').classList.remove('hidden');
+            loadUserProgress(currentUser.id);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Razorpay Integration Trigger
+        function triggerRazorpayPayment() {
+            var options = {
+                key: RAZORPAY_KEY_ID,
+                amount: 99900, // ₹999 INR
+                currency: "INR",
+                name: "Mortal Tech School",
+                description: "Cybersecurity Bootcamp Lifetime Access",
+                handler: function (response) {
+                    alert("Payment Successful! Payment ID: " + response.razorpay_payment_id);
+                    // Automatically redirect to Google Sign-In gate as per workflow
+                    document.getElementById('landing-view').classList.add('hidden');
+                    document.getElementById('login-gate-view').classList.remove('hidden');
+                },
+                theme: { color: "#39FF14" }
+            };
+            var rzp = new Razorpay(options);
+            rzp.open();
+        }
+
+        // Google OAuth Trigger
+        async function triggerGoogleLogin() {
             const { error } = await supabaseClient.auth.signInWithOAuth({
                 provider: 'google',
-                options: {
-                    redirectTo: window.location.href.split('#')[0]
-                }
+                options: { redirectTo: window.location.origin + window.location.pathname }
             });
             if (error) alert("Login Error: " + error.message);
         }
 
-        document.getElementById('gate-login-btn').addEventListener('click', handleLogin);
-        document.getElementById('header-login-btn').addEventListener('click', handleLogin);
-
-        // Logout
-        document.getElementById('logout-btn').addEventListener('click', async () => {
+        async function handleLogout() {
             await supabaseClient.auth.signOut();
             window.location.reload();
-        });
-
-        // Initialize Session Check on load
-        async function initAuth() {
-            try {
-                const { data: { session } } = await supabaseClient.auth.getSession();
-                updateUIState(session);
-
-                supabaseClient.auth.onAuthStateChange((event, session) => {
-                    updateUIState(session);
-                });
-            } catch (err) {
-                console.error("Auth initialization error:", err);
-            }
-        }
-
-        async function updateUIState(session) {
-            currentUser = session?.user || null;
-            const loginGate = document.getElementById('login-gate');
-            const workspace = document.getElementById('workspace-container');
-            const headerMeta = document.getElementById('header-meta');
-            const headerLoginBtn = document.getElementById('header-login-btn');
-            const userProfile = document.getElementById('user-profile');
-
-            if (currentUser) {
-                loginGate.style.display = 'none';
-                workspace.style.display = 'grid';
-                headerMeta.style.display = 'flex';
-                headerLoginBtn.style.display = 'none';
-                userProfile.style.display = 'flex';
-
-                const meta = currentUser.user_metadata;
-                document.getElementById('user-avatar').src = meta.avatar_url || meta.picture || '';
-                document.getElementById('user-name').textContent = meta.full_name || meta.name || 'Student';
-
-                await loadUserProgress(currentUser.id);
-            } else {
-                loginGate.style.display = 'flex';
-                workspace.style.display = 'none';
-                headerMeta.style.display = 'none';
-                headerLoginBtn.style.display = 'flex';
-                userProfile.style.display = 'none';
-                completedLessons.clear();
-            }
         }
 
         async function loadUserProgress(userId) {
             try {
-                const { data, error } = await supabaseClient
-                    .from('user_progress')
-                    .select('completed_lessons')
-                    .eq('user_id', userId)
-                    .single();
-
-                if (data && data.completed_lessons) {
-                    completedLessons = new Set(data.completed_lessons);
-                }
+                const { data } = await supabaseClient.from('user_progress').select('completed_lessons').eq('user_id', userId).single();
+                if (data && data.completed_lessons) completedLessons = new Set(data.completed_lessons);
             } catch (e) {
-                // Table might be empty for new users
                 completedLessons = new Set();
             }
             initPlatform();
@@ -771,15 +732,11 @@
 
         async function saveUserProgress() {
             if (!currentUser) return;
-            const lessonsArray = Array.from(completedLessons);
-            
-            await supabaseClient
-                .from('user_progress')
-                .upsert({ 
-                    user_id: currentUser.id, 
-                    completed_lessons: lessonsArray,
-                    updated_at: new Date()
-                });
+            await supabaseClient.from('user_progress').upsert({
+                user_id: currentUser.id,
+                completed_lessons: Array.from(completedLessons),
+                updated_at: new Date()
+            });
         }
 
         function initPlatform() {
@@ -794,7 +751,7 @@
 
                 const modHeader = document.createElement('div');
                 modHeader.className = 'module-title';
-                modHeader.innerHTML = `<span>${mod.module}</span> <span>${mod.lessons.length} lessons</span>`;
+                modHeader.innerHTML = `<span>${mod.module}</span> <span class="text-xs text-gray-400">${mod.lessons.length} lessons</span>`;
                 modHeader.addEventListener('click', () => moduleGroup.classList.toggle('active'));
 
                 const lessonList = document.createElement('ul');
@@ -808,11 +765,11 @@
                     const lessonItem = document.createElement('li');
                     lessonItem.className = `lesson-item ${isDone ? 'done' : ''} ${globalId === 1 ? 'active' : ''}`;
                     lessonItem.innerHTML = `
-                        <div class="lesson-left">
-                            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                            <span>${lesson.title}</span>
+                        <div class="flex items-center gap-2 truncate">
+                            <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            <span class="truncate">${lesson.title}</span>
                         </div>
-                        <div class="status-dot"></div>
+                        <div class="status-dot shrink-0"></div>
                     `;
 
                     lessonItem.addEventListener('click', () => {
@@ -820,7 +777,6 @@
                         lessonItem.classList.add('active');
                         currentActiveLessonId = currentId;
                         loadVideo(lesson.src, lesson.title, mod.module);
-                        updateCompleteButtonState();
                     });
 
                     lessonList.appendChild(lessonItem);
@@ -835,8 +791,6 @@
                 moduleGroup.appendChild(lessonList);
                 container.appendChild(moduleGroup);
             });
-
-            document.getElementById('lesson-count-display').textContent = `${totalLessonCount} Lessons`;
             checkCertificateEligibility();
         }
 
@@ -851,22 +805,20 @@
             const btn = document.getElementById('mark-complete-btn');
             if (completedLessons.has(currentActiveLessonId)) {
                 btn.textContent = "Completed ✓";
-                btn.classList.add('completed');
+                btn.classList.add('bg-cyan-500/20', 'text-cyan-300');
             } else {
                 btn.textContent = "Mark as Complete";
-                btn.classList.remove('completed');
+                btn.classList.remove('bg-cyan-500/20', 'text-cyan-300');
             }
         }
 
         document.getElementById('mark-complete-btn').addEventListener('click', async () => {
             if (!currentUser) return;
-
             if (completedLessons.has(currentActiveLessonId)) {
                 completedLessons.delete(currentActiveLessonId);
             } else {
                 completedLessons.add(currentActiveLessonId);
             }
-
             await saveUserProgress();
             initPlatform();
             updateCompleteButtonState();
@@ -881,18 +833,18 @@
             }
         }
 
-        // Certificate Modal Logic & Canvas Renderer
-        const modal = document.getElementById('cert-modal');
+        // Certificate Generation Modal
+        const certModal = document.getElementById('cert-modal');
         document.getElementById('claim-cert-btn').addEventListener('click', () => {
-            modal.style.display = 'flex';
+            certModal.classList.remove('hidden');
             renderCertificateCanvas();
         });
-        document.getElementById('close-modal').addEventListener('click', () => modal.style.display = 'none');
+
+        function closeCertModal() { certModal.classList.add('hidden'); }
 
         function renderCertificateCanvas() {
             const canvas = document.getElementById('cert-canvas');
             const ctx = canvas.getContext('2d');
-            
             ctx.fillStyle = '#0d0d14';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -911,7 +863,7 @@
 
             ctx.font = 'bold 36px sans-serif';
             ctx.fillStyle = '#39FF14';
-            const studentName = currentUser?.user_metadata?.full_name || currentUser?.user_metadata?.name || 'Student Name';
+            const studentName = currentUser?.user_metadata?.full_name || currentUser?.user_metadata?.name || 'Student';
             ctx.fillText(studentName, canvas.width / 2, 240);
 
             ctx.font = '14px sans-serif';
@@ -926,15 +878,42 @@
             ctx.fillText(`Issued on: ${new Date().toLocaleDateString()}`, canvas.width / 2, 470);
         }
 
-        document.getElementById('download-cert').addEventListener('click', () => {
+        function downloadCertificate() {
             const canvas = document.getElementById('cert-canvas');
             const link = document.createElement('a');
-            link.download = 'Cybersecurity_Certificate.png';
+            link.download = 'MortalTechSchool_Certificate.png';
             link.href = canvas.toDataURL('image/png');
             link.click();
-        });
+        }
 
-        window.onload = initAuth;
+        function scrollToCourses() {
+            document.getElementById('courses').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Terminal Sandbox Commands
+        const termInput = document.getElementById('termInput');
+        const termBody = document.getElementById('terminalBody');
+        if (termInput) {
+            termInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const val = termInput.value.trim().toLowerCase();
+                    if (!val) return;
+                    if (val === 'help') {
+                        termBody.innerHTML += `<div class="mt-2"><span class="text-green-400">root@mts:~$</span> help</div><div class="text-gray-300 ml-2">Commands: scan, whois, tools, clear</div>`;
+                    } else if (val === 'scan') {
+                        termBody.innerHTML += `<div class="mt-2"><span class="text-green-400">root@mts:~$</span> scan</div><div class="text-gray-300 ml-2">[+] Port 22 open<br>[+] Port 80 open<br>[+] Port 443 open</div>`;
+                    } else if (val === 'whois') {
+                        termBody.innerHTML += `<div class="mt-2"><span class="text-green-400">root@mts:~$</span> whois</div><div class="text-gray-300 ml-2">Mortal Tech School Academy - Verified Secure</div>`;
+                    } else if (val === 'clear') {
+                        termBody.innerHTML = `<p class="text-gray-400">Screen cleared.</p>`;
+                    } else {
+                        termBody.innerHTML += `<div class="mt-2"><span class="text-red-400">Command not found: ${val}</span></div>`;
+                    }
+                    termInput.value = '';
+                    termBody.scrollTop = termBody.scrollHeight;
+                }
+            });
+        }
     </script>
 </body>
 </html>
