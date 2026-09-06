@@ -442,7 +442,7 @@
             </div>
         </section>
 
-        <!-- Courses & Bootcamp Section following handwritten workflow -->
+        <!-- Courses & Bootcamp Section -->
         <section id="courses" class="py-20 px-4 sm:px-6 max-w-7xl mx-auto reveal">
             <div class="text-center mb-10">
                 <p class="text-cyan-300 uppercase tracking-[0.3em] text-xs mb-2">Cyber Training Modules</p>
@@ -494,6 +494,14 @@
                         Get Access Now
                     </button>
                 </article>
+            </div>
+        </section>
+
+        <!-- Resource Vaults Section -->
+        <section id="vault" class="py-20 px-4 sm:px-6 bg-white/[0.02]">
+            <div class="max-w-7xl mx-auto text-center mb-12">
+                <p class="text-cyan-300 uppercase tracking-[0.3em] text-xs mb-2">IMMORTAL VAULT</p>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-cyber section-title text-white">Premium digital resource arsenal</h2>
             </div>
         </section>
 
@@ -559,12 +567,10 @@
 
     <!-- ================= SCRIPT LOGIC ================= -->
     <script>
-        // Supabase Configuration
         const SUPABASE_URL = 'https://uobqastcncpeflahtgyz.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_hehK7-pgTqZxEPLq1lXXaw_VrFndzXp';
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        // Razorpay Live Key
         const RAZORPAY_KEY_ID = "rzp_live_TYTD6mVLSZ79Li";
 
         let currentUser = null;
@@ -593,7 +599,6 @@
             }
         ];
 
-        // Loader
         window.addEventListener('load', () => {
             const loader = document.getElementById('loader');
             const progress = document.getElementById('progress');
@@ -610,7 +615,6 @@
             initAuth();
         });
 
-        // Auth State Handler
         async function initAuth() {
             const { data: { session } } = await supabaseClient.auth.getSession();
             updateUI(session);
@@ -647,7 +651,6 @@
             }
         }
 
-        // Workflow Handler: Enroll -> Razorpay -> Google Login -> Study Workspace
         function handleEnrollOrStudy() {
             if (currentUser) {
                 openBootcampWorkspace();
@@ -686,17 +689,15 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Razorpay Integration Trigger
         function triggerRazorpayPayment() {
             var options = {
                 key: RAZORPAY_KEY_ID,
-                amount: 99900, // ₹999 INR
+                amount: 99900,
                 currency: "INR",
                 name: "Mortal Tech School",
                 description: "Cybersecurity Bootcamp Lifetime Access",
                 handler: function (response) {
                     alert("Payment Successful! Payment ID: " + response.razorpay_payment_id);
-                    // Automatically redirect to Google Sign-In gate as per workflow
                     document.getElementById('landing-view').classList.add('hidden');
                     document.getElementById('login-gate-view').classList.remove('hidden');
                 },
@@ -706,7 +707,6 @@
             rzp.open();
         }
 
-        // Google OAuth Trigger
         async function triggerGoogleLogin() {
             const { error } = await supabaseClient.auth.signInWithOAuth({
                 provider: 'google',
@@ -833,7 +833,6 @@
             }
         }
 
-        // Certificate Generation Modal
         const certModal = document.getElementById('cert-modal');
         document.getElementById('claim-cert-btn').addEventListener('click', () => {
             certModal.classList.remove('hidden');
@@ -890,7 +889,6 @@
             document.getElementById('courses').scrollIntoView({ behavior: 'smooth' });
         }
 
-        // Terminal Sandbox Commands
         const termInput = document.getElementById('termInput');
         const termBody = document.getElementById('terminalBody');
         if (termInput) {
