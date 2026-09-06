@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Mortal Tech School - Learning Platform
 
 ## 🎓 Overview
@@ -395,3 +396,6 @@ For issues or questions:
 **Status**: Production-Ready ✅
 **Last Updated**: 2026
 **Maintainer**: Mortal Tech School
+=======
+# Html-test
+>>>>>>> 13c81fbd3ef222604b805fe2a7053f0fbc9f11f8
