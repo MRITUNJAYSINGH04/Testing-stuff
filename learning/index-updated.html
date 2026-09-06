@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Workspace - Mortal Tech School</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --bg-color: #050508;
+            --panel-bg: #0d0d14;
+            --border-color: #1a1a2e;
+            --accent-green: #39FF14;
+            --accent-glow: rgba(57, 255, 20, 0.15);
+            --text-main: #f0f0f5;
+            --text-muted: #8a8a9e;
+            --hover-bg: #141422;
+            --active-bg: #1a1a2e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Top Navigation Header */
+        header {
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand h1 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: var(--text-main);
+        }
+
+        .brand span {
+            color: var(--accent-green);
+        }
+
+        .course-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            flex: 1;
+            margin-left: 40px;
+        }
+
+        .exit-btn {
+            padding: 10px 20px;
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            font-size: 0.85rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .exit-btn:hover {
+            background-color: var(--hover-bg);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        /* Main Workspace Layout */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            flex: 1;
+            height: calc(100vh - 65px);
+        }
+
+        @media (max-width: 1024px) {
+            .workspace {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+        }
+
+        /* Video Player Section */
+        .player-container {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+            background: radial-gradient(circle at top left, #0d0d16 0%, #050508 100%);
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            background-color: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .current-lesson-info {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .current-lesson-info h2 {
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .current-lesson-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Lesson Controls */
+        .lesson-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .control-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: 1px solid var(--border-color);
+            background-color: transparent;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover:not(:disabled) {
+            background-color: var(--hover-bg);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .complete-btn {
+            background-color: var(--accent-green);
+            color: #000;
+            border-color: var(--accent-green);
+            font-weight: 600;
+        }
+
+        .complete-btn:hover:not(:disabled) {
+            background-color: #2fdb0a;
+            border-color: #2fdb0a;
+        }
+
+        /* Sidebar Playlist Section */
+        .playlist-sidebar {
+            background-color: var(--panel-bg);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .playlist-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--panel-bg);
+        }
+
+        .playlist-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .progress-bar-container {
+            margin-top: 12px;
+        }
+
+        .progress-bar-container small {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background-color: var(--border-color);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--accent-green);
+            transition: width 0.3s ease;
+        }
+
+        .modules-container {
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* Accordion Modules */
+        .module-group {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .module-title {
+            padding: 15px 20px;
+            background-color: #090910;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .module-title:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .module-title span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .lesson-list {
+            display: none;
+            list-style: none;
+            background-color: var(--panel-bg);
+        }
+
+        .module-group.active .lesson-list {
+            display: block;
+        }
+
+        .lesson-item {
+            padding: 12px 20px 12px 35px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+        }
+
+        .lesson-item:hover {
+            background-color: var(--hover-bg);
+            color: var(--text-main);
+        }
+
+        .lesson-item.active {
+            background-color: var(--active-bg);
+            color: var(--accent-green);
+            border-left: 3px solid var(--accent-green);
+        }
+
+        .lesson-icon {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33334d;
+        }
+
+        .loading-state, .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="brand">
+            <h1>Mortal Tech School <span>Academy</span></h1>
+        </div>
+        <div class="course-meta">
+            <span id="lesson-count">199 Lessons</span>
+            <span>•</span>
+            <span>Full Lifetime Access</span>
+        </div>
+        <button class="exit-btn" onclick="window.location.href='/dashboard'">← Back to Dashboard</button>
+    </header>
+
+    <!-- Workspace Layout -->
+    <div class="workspace">
+        
+        <!-- Video Player View -->
+        <div class="player-container">
+            <div id="loading-state" class="loading-state">
+                <p>Loading course content...</p>
+            </div>
+
+            <div id="content-area" style="display: none;">
+                <div class="video-wrapper">
+                    <iframe id="main-video-player" src="" title="Course Video Player" allowfullscreen></iframe>
+                </div>
+                <div class="current-lesson-info">
+                    <h2 id="current-title">Select a lesson to start learning</h2>
+                    <p id="current-module-tracker">Module 1: Introduction</p>
+                </div>
+                <div class="lesson-controls">
+                    <button class="control-btn" id="prev-btn">← Previous Lesson</button>
+                    <button class="control-btn complete-btn" id="complete-btn">✓ Mark as Complete</button>
+                    <button class="control-btn" id="next-btn">Next Lesson →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Modules Playlist -->
+        <div class="playlist-sidebar">
+            <div class="playlist-header">
+                <h3>Course Content</h3>
+                <div class="progress-bar-container">
+                    <small>
+                        <span>Progress</span>
+                        <span id="progress-percent">0%</span>
+                    </small>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill" id="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modules-container" id="modules-root">
+                <!-- Dynamically populated modules -->
+            </div>
+        </div>
+
+    </div>
+
+    <script type="module">
+        import {
+            supabase,
+            getCurrentUser,
+            getCourse,
+            getCourseModules,
+            getLesson,
+            markLessonComplete,
+            getCourseProgress,
+            isUserEnrolledInCourse,
+            saveLastAccessedLesson
+        } from '../frontend/lib/supabase.js';
+
+        let currentUser = null;
+        let courseId = null;
+        let currentLessonId = null;
+        let allLessons = [];
+        let currentLessonIndex = 0;
+
+        async function initialize() {
+            try {
+                // Get current user
+                const userResult = await getCurrentUser();
+                if (!userResult.success || !userResult.user) {
+                    window.location.href = '/dashboard';
+                    return;
+                }
+                currentUser = userResult.user;
+
+                // Get course ID from URL
+                courseId = new URLSearchParams(window.location.search).get('course') || 
+                          window.location.pathname.split('/')[2];
+
+                if (!courseId) {
+                    throw new Error('Course ID not found');
+                }
+
+                // Check enrollment
+                const enrollmentResult = await isUserEnrolledInCourse(currentUser.id, courseId);
+                if (!enrollmentResult.isEnrolled) {
+                    window.location.href = '/dashboard';
+                    return;
+                }
+
+                // Load course
+                const courseResult = await getCourse(courseId);
+                if (!courseResult.success) throw new Error('Course not found');
+
+                // Load modules and lessons
+                const modulesResult = await getCourseModules(courseId);
+                if (!modulesResult.success) throw new Error('Failed to load modules');
+
+                // Flatten all lessons for navigation
+                modulesResult.modules.forEach(m => {
+                    allLessons.push(...(m.lessons || []).map(l => ({ 
+                        ...l, 
+                        moduleId: m.id, 
+                        moduleName: m.title 
+                    })));
+                });
+
+                // Display modules
+                displayModules(modulesResult.modules);
+
+                // Load first lesson
+                if (allLessons.length > 0) {
+                    await loadLesson(allLessons[0].id);
+                }
+
+                // Show content
+                document.getElementById('loading-state').style.display = 'none';
+                document.getElementById('content-area').style.display = 'block';
+
+                // Update progress
+                await updateCourseProgress();
+
+            } catch (error) {
+                console.error('Initialization error:', error);
+                document.getElementById('loading-state').innerHTML = `<p>Error: ${error.message}</p>`;
+            }
+        }
+
+        function displayModules(modules) {
+            const container = document.getElementById('modules-root');
+            container.innerHTML = '';
+
+            modules.forEach((mod, modIndex) => {
+                const moduleGroup = document.createElement('div');
+                moduleGroup.className = `module-group ${modIndex === 0 ? 'active' : ''}`;
+
+                // Module Header
+                const modHeader = document.createElement('div');
+                modHeader.className = 'module-title';
+                modHeader.innerHTML = `<span>${mod.title}</span> <span>${mod.lessons?.length || 0} lessons</span>`;
+                
+                // Toggle Module
+                modHeader.addEventListener('click', () => {
+                    moduleGroup.classList.toggle('active');
+                });
+
+                // Lesson List
+                const lessonList = document.createElement('ul');
+                lessonList.className = 'lesson-list';
+                
+                mod.lessons?.forEach((lesson) => {
+                    const lessonItem = document.createElement('li');
+                    lessonItem.className = 'lesson-item';
+                    lessonItem.innerHTML = `
+                        <svg class="lesson-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <span>${lesson.title}</span>
+                    `;
+
+                    lessonItem.addEventListener('click', async () => {
+                        await loadLesson(lesson.id);
+                    });
+
+                    lessonList.appendChild(lessonItem);
+                });
+
+                moduleGroup.appendChild(modHeader);
+                moduleGroup.appendChild(lessonList);
+                container.appendChild(moduleGroup);
+            });
+        }
+
+        async function loadLesson(lessonId) {
+            try {
+                currentLessonId = lessonId;
+                currentLessonIndex = allLessons.findIndex(l => l.id === lessonId);
+
+                const lessonResult = await getLesson(lessonId);
+                if (!lessonResult.success) throw new Error('Lesson not found');
+
+                const lesson = lessonResult.lesson;
+
+                // Update UI
+                document.getElementById('current-title').textContent = lesson.title;
+                document.getElementById('current-module-tracker').textContent = 
+                    allLessons[currentLessonIndex]?.moduleName || 'Course';
+
+                // Update video
+                if (lesson.video_url) {
+                    document.getElementById('main-video-player').src = 
+                        `${lesson.video_url}?autoplay=1&rel=0`;
+                }
+
+                // Update buttons
+                const prevBtn = document.getElementById('prev-btn');
+                const nextBtn = document.getElementById('next-btn');
+                const completeBtn = document.getElementById('complete-btn');
+
+                prevBtn.disabled = currentLessonIndex === 0;
+                prevBtn.onclick = () => loadLesson(allLessons[currentLessonIndex - 1].id);
+
+                nextBtn.disabled = currentLessonIndex >= allLessons.length - 1;
+                nextBtn.onclick = () => loadLesson(allLessons[currentLessonIndex + 1].id);
+
+                completeBtn.onclick = () => completeLesson();
+
+                // Update active lesson in sidebar
+                document.querySelectorAll('.lesson-item').forEach(el => el.classList.remove('active'));
+                const activeItem = Array.from(document.querySelectorAll('.lesson-item'))
+                    .find(el => el.textContent.includes(lesson.title));
+                if (activeItem) activeItem.classList.add('active');
+
+                // Save last accessed
+                await saveLastAccessedLesson(currentUser.id, courseId, lessonId);
+
+            } catch (error) {
+                console.error('Error loading lesson:', error);
+            }
+        }
+
+        async function completeLesson() {
+            try {
+                const currentLesson = allLessons[currentLessonIndex];
+                const result = await markLessonComplete(
+                    currentUser.id,
+                    currentLessonId,
+                    courseId,
+                    currentLesson.moduleId
+                );
+
+                if (!result.success) throw new Error(result.error);
+
+                await updateCourseProgress();
+
+                // Auto-advance to next lesson
+                if (currentLessonIndex < allLessons.length - 1) {
+                    await loadLesson(allLessons[currentLessonIndex + 1].id);
+                } else {
+                    alert('🎉 Congratulations! You\'ve completed the course. Visit your dashboard to claim your certificate!');
+                }
+            } catch (error) {
+                console.error('Error completing lesson:', error);
+            }
+        }
+
+        async function updateCourseProgress() {
+            try {
+                const progressResult = await getCourseProgress(currentUser.id, courseId);
+                const progress = progressResult.progress || {};
+
+                const percentage = progress.progress_percentage || 0;
+                document.getElementById('progress-percent').textContent = `${percentage}%`;
+                document.getElementById('progress-fill').style.width = `${percentage}%`;
+            } catch (error) {
+                console.error('Error updating progress:', error);
+            }
+        }
+
+        // Initialize
+        initialize();
+    </script>
+
+</body>
+</html>

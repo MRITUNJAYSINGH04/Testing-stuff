@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<!-- 
+  ============================================
+  MORTAL TECH SCHOOL - INDEX.HTML INTEGRATION GUIDE
+  ============================================
+  
+  This file shows the EXACT CODE that needs to be added/modified in your existing index.html
+  to integrate the complete learning platform features.
+  
+  Instructions:
+  1. Open your existing index.html
+  2. Find the sections below and make the changes
+  3. Test each change before moving to the next
+-->
+
+<!-- 
+  ==========================================
+  STEP 1: ADD TO HEAD SECTION (Line ~10)
+  ==========================================
+  
+  Find this line in your <head>:
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  
+  AFTER it, add these two lines:
+-->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // Mortal Tech School Configuration
+  window.MTS_CONFIG = {
+    SUPABASE_URL: 'https://uobqastcncpeflahtgyz.supabase.co',
+    SUPABASE_ANON_KEY: 'sb_publishable_hehK7-pgTqZxEPLq1lXXaw_VrFndzXp',
+    API_URL: 'http://localhost:5000', // Change to production URL in production
+    RAZORPAY_KEY_ID: 'your_razorpay_key_id', // Get from Razorpay Dashboard
+    GOOGLE_CLIENT_ID: 'your_google_client_id.apps.googleusercontent.com' // Get from Google Cloud Console
+  };
+</script>
+
+<!-- 
+  ==========================================
+  STEP 2: UPDATE NAVIGATION (Around Line ~280)
+  ==========================================
+  
+  Find the desktop navigation section with:
+    <a href="#home" class="hover:text-cyan-400 transition py-2">Home</a>
+  
+  REPLACE the entire nav section with enhanced auth support.
+  Look for this comment:
+    <!-- Desktop Nav -->
+  
+  UPDATE the currency selector and add auth button:
+-->
+
+<!-- UPDATED NAY CODE START -->
+<div class="hidden lg:flex space-x-6 text-xs uppercase tracking-widest font-bold items-center">
+  <a href="#home" class="hover:text-cyan-400 transition py-2">Home</a>
+  <a href="#terminal" class="hover:text-cyan-400 transition py-2">Cyber Terminal</a>
+  <a href="#roadmap" class="hover:text-cyan-400 transition py-2">Roadmap</a>
+  <a href="#courses" class="hover:text-cyan-400 transition py-2">Courses</a>
+  <a href="#vault" class="hover:text-cyan-400 transition py-2">Resource Vaults</a>
+  <a href="https://community.mortaltechschool.in/" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-400 transition py-2">Community</a>
+  <a href="#socials" class="hover:text-cyan-400 transition py-2">Socials</a>
+  
+  <!-- Currency Selector -->
+  <select id="currencySelector" onchange="manualCurrencyChange(this.value)" class="bg-black/80 border border-cyan-500/40 text-cyan-300 text-[11px] rounded-lg px-2 py-1 focus:outline-none cursor-pointer">
+    <option value="domestic">🇮🇳 INR (₹)</option>
+    <option value="high_income_usd">🇺🇸 USD ($)</option>
+    <option value="high_income_eur">🇪🇺 EUR (€)</option>
+    <option value="high_income_gbp">🇬🇧 GBP (£)</option>
+    <option value="low_income">🌍 Global PPP ($)</option>
+  </select>
+
+  <!-- Auth Button - Will be dynamically updated -->
+  <a href="#course-bootcamp" id="authBtn" class="course-route-btn cta-glow px-5 py-2 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-bold text-xs" data-target="bootcamp">
+    Explore Academy
+  </a>
+</div>
+<!-- UPDATED NAV CODE END -->
+
+<!-- 
+  ==========================================
+  STEP 3: UPDATE COURSE BUTTONS (Around Line ~509-534)
+  ==========================================
+  
+  Find the first course card button:
+    <a href="#course-bootcamp" class="course-route-btn cta-glow inline-flex items-center justify-center w-full rounded-full bg-cyan-400 text-black font-bold py-3.5 text-sm" data-target="bootcamp">
+      View Full Curriculum & Enroll
+    </a>
+  
+  REPLACE with:
+-->
+
+<!-- BOOTCAMP COURSE BUTTON - UPDATED -->
+<button 
+  class="course-route-btn cta-glow inline-flex items-center justify-center w-full rounded-full bg-cyan-400 text-black font-bold py-3.5 text-sm course-enroll-btn"
+  data-smart-cta="true"
+  data-course-id="bootcamp"
+  data-course-price="449"
+  data-course-name="Ethical & Unethical Hacking Bootcamp"
+  data-currency="INR"
+  onclick="window.MTS?.enrollCourse?.('bootcamp', 449, 'Ethical & Unethical Hacking Bootcamp', 'INR')">
+  Enroll Now - View Curriculum
+</button>
+
+<!-- Do the same for OSINT course (Line ~537-534) -->
+<!-- OSINT COURSE BUTTON - UPDATED -->
+<button 
+  class="course-route-btn cta-glow inline-flex items-center justify-center w-full rounded-full bg-cyan-400 text-black font-bold py-3.5 text-sm course-enroll-btn"
+  data-smart-cta="true"
+  data-course-id="osint"
+  data-course-price="299"
+  data-course-name="Digital Detective: Master OSINT & Real-World Investigations"
+  data-currency="INR"
+  onclick="window.MTS?.enrollCourse?.('osint', 299, 'Digital Detective: Master OSINT & Real-World Investigations', 'INR')">
+  Enroll Now - View Curriculum
+</button>
+
+<!-- And for Black Hat course and Android course similarly -->
+
+<!-- 
+  ==========================================
+  STEP 4: ADD TO END OF BODY (Before </body>)
+  ==========================================
+  
+  At the VERY END of index.html, before </body>, add:
+-->
+
+<!-- Authentication & Payment Integration -->
+<script type="module">
+  import { initializeHomepage, handleCourseEnrollment } from './frontend/lib/homepage-integration.js';
+  
+  // Expose to global scope for onclick handlers
+  window.MTS = {
+    enrollCourse: handleCourseEnrollment,
+    initialized: false
+  };
+
+  // Initialize homepage features
+  async function init() {
+    if (window.MTS.initialized) return;
+    window.MTS.initialized = true;
+    
+    try {
+      await initializeHomepage();
+      console.log('✅ Mortal Tech School platform initialized');
+    } catch (error) {
+      console.error('❌ Platform initialization error:', error);
+    }
+  }
+
+  // Initialize on DOM ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  // Also initialize on hash change (for route changes)
+  window.addEventListener('hashchange', init);
+</script>
+
+<!-- 
+  ==========================================
+  STEP 5: UPDATE PRICE DISPLAY (Optional)
+  ==========================================
+  
+  If you want prices to update based on selected currency, find code like:
+    <span data-price-bootcamp class="font-cyber text-lg text-cyan-300 font-bold">₹449</span>
+  
+  This is already working via the existing manualCurrencyChange() function.
+  No changes needed unless you want to modify the pricing logic.
+
+  ==========================================
+  STEP 6: TEST THE INTEGRATION
+  ==========================================
+  
+  1. Open index.html in browser
+  2. Verify console has no errors (F12 → Console)
+  3. Click "Enroll Now" button
+  4. Should redirect to Google Sign-In
+  5. Complete sign-in
+  6. Should show payment modal
+  7. Use Razorpay test card: 4111 1111 1111 1111
+  8. After payment, should redirect to /dashboard
+  
+  ==========================================
+  STEP 7: ADD AUTH TO OTHER PAGES
+  ==========================================
+  
+  For Bootcmap/index.html and other course pages:
+  
+  At the END before </body>, add:
+
+    <script type="module">
+      import { initializeAuth, watchAuthState } from '../frontend/lib/auth-ui.js';
+      
+      // Initialize auth on page load
+      window.addEventListener('DOMContentLoaded', () => {
+        initializeAuth();
+      });
+      
+      // Watch for auth changes
+      watchAuthState((event, session) => {
+        console.log('Auth changed:', event);
+        // Refresh UI if needed
+      });
+    </script>
+
+  ==========================================
+  TROUBLESHOOTING
+  ==========================================
+  
+  Issue: "Cannot read properties of undefined (reading 'enrollCourse')"
+  Solution: Make sure the module script is added before </body>
+  
+  Issue: "Supabase is not defined"
+  Solution: Check that Supabase CDN script is loaded before your modules
+  
+  Issue: "Payment not verifying"
+  Solution: Check backend is running (npm run dev in backend folder)
+  
+  Issue: "Google Sign-In not working"
+  Solution: Check GOOGLE_CLIENT_ID in MTS_CONFIG matches Google Cloud Console
+  
+  ==========================================
+  FILE CHECKLIST
+  ==========================================
+  
+  After making changes, verify these files exist:
+  
+  ☐ database/schema.sql (database setup)
+  ☐ backend/server.js (API server)
+  ☐ backend/package.json (dependencies)
+  ☐ frontend/lib/supabase.js (Supabase wrapper)
+  ☐ frontend/lib/auth-ui.js (Auth components)
+  ☐ frontend/lib/payment-flow.js (Payment flow)
+  ☐ frontend/lib/homepage-integration.js (Homepage integration)
+  ☐ auth/callback.html (OAuth callback)
+  ☐ dashboard/index.html (My Learning)
+  ☐ learning/index.html (Learning workspace)
+  ☐ certificates/index.html (Certificate viewer)
+  
+  ==========================================
+  NEXT STEPS
+  ==========================================
+  
+  1. Complete setup using SETUP_GUIDE.md
+  2. Test entire flow with a test user
+  3. Deploy backend to production server
+  4. Deploy frontend to production host
+  5. Update production URLs in MTS_CONFIG
+  6. Enable Google OAuth redirect URIs
+  7. Configure production Razorpay keys
+  8. Run security tests
+  9. Go live!
+  
+-->

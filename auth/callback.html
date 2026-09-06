@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authenticating - Mortal Tech School</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-black">
+    <div class="min-h-screen flex items-center justify-center px-4">
+        <div class="text-center">
+            <div class="inline-flex items-center justify-center w-16 h-16 mb-6 rounded-full bg-cyan-500/20 border border-cyan-500/50">
+                <svg class="w-8 h-8 text-cyan-400 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold text-white mb-2">Completing Authentication</h1>
+            <p class="text-gray-400">Setting up your Mortal Tech School account...</p>
+            <div id="status" class="mt-4 text-sm text-cyan-400 font-mono">Initializing...</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { supabase, createProfile } from '../frontend/lib/supabase.js';
+
+        async function handleAuthCallback() {
+            try {
+                updateStatus('Verifying authentication...');
+                
+                // Get the session from URL hash
+                const { data: { session }, error } = await supabase.auth.getSession();
+                
+                if (error || !session) {
+                    throw new Error(error?.message || 'Failed to get session');
+                }
+
+                updateStatus('Creating your profile...');
+
+                // Get user info
+                const user = session.user;
+                const userMetadata = user.user_metadata || {};
+
+                // Create profile
+                const profileResult = await createProfile(user.id, {
+                    email: user.email,
+                    name: userMetadata.name || userMetadata.full_name || 'Student',
+                    avatar_url: userMetadata.avatar_url,
+                    google_id: userMetadata.provider === 'google' ? user.id : null
+                });
+
+                if (!profileResult.success) {
+                    throw new Error(profileResult.error);
+                }
+
+                updateStatus('Success! Redirecting...');
+
+                // Check if there's a pending purchase in sessionStorage
+                const pendingPurchase = sessionStorage.getItem('pendingPurchase');
+                let redirectUrl = '/';
+
+                if (pendingPurchase) {
+                    const purchase = JSON.parse(pendingPurchase);
+                    redirectUrl = `/learning/${purchase.courseId}`;
+                    sessionStorage.removeItem('pendingPurchase');
+                }
+
+                // Redirect after brief delay
+                setTimeout(() => {
+                    window.location.href = redirectUrl;
+                }, 1000);
+
+            } catch (error) {
+                console.error('Authentication error:', error);
+                updateStatus(`Error: ${error.message}`);
+                
+                // Show retry button after 3 seconds
+                setTimeout(() => {
+                    document.getElementById('retryBtn').style.display = 'block';
+                }, 3000);
+            }
+        }
+
+        function updateStatus(message) {
+            const statusEl = document.getElementById('status');
+            if (statusEl) {
+                statusEl.textContent = message;
+            }
+        }
+
+        // Start authentication
+        handleAuthCallback();
+
+        // Retry button (hidden by default)
+        window.addEventListener('DOMContentLoaded', () => {
+            const retryBtn = document.createElement('button');
+            retryBtn.id = 'retryBtn';
+            retryBtn.style.display = 'none';
+            retryBtn.className = 'mt-4 px-4 py-2 bg-cyan-400 text-black rounded-lg font-bold hover:bg-cyan-300 transition';
+            retryBtn.textContent = 'Retry';
+            retryBtn.onclick = () => window.location.reload();
+            document.querySelector('.text-center').appendChild(retryBtn);
+        });
+    </script>
+</body>
+</html>

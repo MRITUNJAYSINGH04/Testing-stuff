@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate - Mortal Tech School</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;600&family=Cormorant:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-black">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --cyber-purple: #bc13fe;
+            --space-black: #050505;
+        }
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--space-black);
+            color: #fff;
+        }
+        .font-cyber { font-family: 'Orbitron', sans-serif; }
+        .font-serif { font-family: 'Cormorant', serif; }
+        .glass {
+            background: rgba(10, 10, 15, 0.75);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+
+    <!-- Certificate Container -->
+    <main class="min-h-screen flex flex-col items-center justify-center px-4 py-8">
+        <!-- Loading -->
+        <div id="loading" class="text-center">
+            <div class="animate-spin mb-4">
+                <svg class="w-12 h-12 text-cyan-400 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+            </div>
+            <p class="text-gray-400">Generating certificate...</p>
+        </div>
+
+        <!-- Certificate -->
+        <div id="certificateContainer" class="hidden w-full max-w-4xl">
+            <!-- Certificate Display -->
+            <div id="certificate" class="bg-gradient-to-br from-blue-900/40 to-purple-900/40 border-2 border-yellow-600/80 rounded-2xl p-12 mb-8 relative overflow-hidden" style="aspect-ratio: 16/10;">
+                <!-- Decorative corners -->
+                <div class="absolute top-4 left-4 w-12 h-12 border-t-2 border-l-2 border-yellow-600/60"></div>
+                <div class="absolute top-4 right-4 w-12 h-12 border-t-2 border-r-2 border-yellow-600/60"></div>
+                <div class="absolute bottom-4 left-4 w-12 h-12 border-b-2 border-l-2 border-yellow-600/60"></div>
+                <div class="absolute bottom-4 right-4 w-12 h-12 border-b-2 border-r-2 border-yellow-600/60"></div>
+
+                <!-- Content -->
+                <div class="flex flex-col items-center justify-center h-full text-center relative z-10">
+                    <!-- Logo -->
+                    <div class="mb-4">
+                        <h1 class="font-cyber text-3xl tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-purple-400">
+                            MORTAL TECH SCHOOL
+                        </h1>
+                        <p class="text-yellow-600 text-xs tracking-[0.3em] mt-1">ACADEMY OF CYBERSECURITY</p>
+                    </div>
+
+                    <!-- Certificate Title -->
+                    <div class="my-6">
+                        <p class="text-gray-300 text-lg mb-2">This is to certify that</p>
+                        <h2 id="certName" class="font-serif text-4xl text-yellow-500 mb-4 font-bold"></h2>
+                        <p class="text-gray-300 text-lg">has successfully completed the course</p>
+                    </div>
+
+                    <!-- Course Name -->
+                    <div class="my-6">
+                        <h3 id="certCourse" class="font-cyber text-2xl text-cyan-300 mb-2"></h3>
+                        <p class="text-gray-400 text-sm">Demonstrating proficiency and dedication to cybersecurity excellence</p>
+                    </div>
+
+                    <!-- Certificate Number & Date -->
+                    <div class="flex justify-between w-full mt-8 text-xs text-gray-400 px-8">
+                        <div>
+                            <p class="text-gray-300 mb-1">Certificate No.</p>
+                            <p id="certNumber" class="font-mono text-yellow-600 font-bold"></p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-gray-300 mb-1">Date of Completion</p>
+                            <p id="certDate" class="font-mono text-yellow-600 font-bold"></p>
+                        </div>
+                    </div>
+
+                    <!-- Signatures -->
+                    <div class="flex justify-center gap-12 mt-8">
+                        <div>
+                            <div class="w-24 h-12 mb-2"></div>
+                            <p class="text-xs text-gray-400 border-t border-yellow-600/40 pt-2">Director</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex flex-col md:flex-row gap-4 justify-center">
+                <button id="downloadBtn" class="px-8 py-3 bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-bold rounded-lg hover:scale-105 transition">
+                    📥 Download Certificate
+                </button>
+                <button id="shareBtn" class="px-8 py-3 border border-cyan-500/40 text-cyan-400 font-bold rounded-lg hover:bg-cyan-500/20 transition">
+                    🔗 Share Certificate
+                </button>
+                <a href="/dashboard" class="px-8 py-3 border border-gray-500/40 text-gray-400 font-bold rounded-lg hover:bg-gray-500/20 transition text-center">
+                    ← Back to Dashboard
+                </a>
+            </div>
+
+            <!-- Verification -->
+            <div class="mt-8 text-center">
+                <p class="text-gray-400 text-sm mb-2">Verify this certificate at:</p>
+                <div class="glass border border-cyan-500/40 rounded-lg p-3 inline-block">
+                    <p class="font-mono text-cyan-300 text-sm" id="verifyUrl"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="hidden text-center">
+            <div class="text-6xl mb-4">⚠️</div>
+            <h2 class="text-2xl font-bold text-white mb-2">Certificate Not Available</h2>
+            <p id="errorMessage" class="text-gray-400 mb-6"></p>
+            <a href="/dashboard" class="inline-block px-8 py-3 bg-cyan-400 text-black rounded-lg font-bold hover:bg-cyan-300 transition">
+                Back to Dashboard
+            </a>
+        </div>
+    </main>
+
+    <script type="module">
+        import {
+            supabase,
+            getCurrentUser,
+            getCourse,
+            getUserCertificates,
+            issueCertificate
+        } from '../frontend/lib/supabase.js';
+
+        async function initializeCertificate() {
+            try {
+                // Get current user
+                const userResult = await getCurrentUser();
+                if (!userResult.success || !userResult.user) {
+                    window.location.href = '/';
+                    return;
+                }
+
+                const user = userResult.user;
+
+                // Get course ID from URL
+                const courseId = window.location.pathname.split('/')[2];
+                if (!courseId) {
+                    throw new Error('Course ID not found');
+                }
+
+                // Issue certificate (or get existing)
+                const certResult = await issueCertificate(user.id, courseId);
+                if (!certResult.success) {
+                    throw new Error(certResult.error || 'Cannot generate certificate. Please complete the course first.');
+                }
+
+                const certificate = certResult.certificate;
+
+                // Get course details
+                const courseResult = await getCourse(courseId);
+                if (!courseResult.success) {
+                    throw new Error('Course not found');
+                }
+
+                const course = courseResult.course;
+
+                // Get profile for name
+                const { data: profile } = await supabase
+                    .from('profiles')
+                    .select('name')
+                    .eq('id', user.id)
+                    .single();
+
+                // Display certificate
+                document.getElementById('certName').textContent = profile?.name || 'Student';
+                document.getElementById('certCourse').textContent = course.title;
+                document.getElementById('certNumber').textContent = certificate.certificate_number;
+                document.getElementById('certDate').textContent = new Date(certificate.completion_date).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                document.getElementById('verifyUrl').textContent = `${window.location.origin}/verify/${certificate.certificate_number}`;
+
+                // Hide loading
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('certificateContainer').classList.remove('hidden');
+
+                // Download handler
+                document.getElementById('downloadBtn').onclick = () => downloadCertificate(
+                    profile?.name || 'Certificate',
+                    certificate.certificate_number
+                );
+
+                // Share handler
+                document.getElementById('shareBtn').onclick = () => shareCertificate(certificate);
+
+            } catch (error) {
+                console.error('Certificate error:', error);
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('errorState').classList.remove('hidden');
+                document.getElementById('errorMessage').textContent = error.message;
+            }
+        }
+
+        async function downloadCertificate(name, certNumber) {
+            try {
+                const element = document.getElementById('certificate');
+                const canvas = await html2canvas(element, {
+                    backgroundColor: '#050505',
+                    scale: 2
+                });
+
+                // Create image download
+                const link = document.createElement('a');
+                link.href = canvas.toDataURL('image/png');
+                link.download = `MTS-Certificate-${certNumber}.png`;
+                link.click();
+
+                // Also create PDF
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('landscape', 'mm', 'a4');
+                const imgData = canvas.toDataURL('image/png');
+                pdf.addImage(imgData, 'PNG', 0, 0, 297, 210);
+                pdf.save(`MTS-Certificate-${certNumber}.pdf`);
+
+            } catch (error) {
+                console.error('Download error:', error);
+                alert('Error downloading certificate');
+            }
+        }
+
+        function shareCertificate(certificate) {
+            const verifyUrl = `${window.location.origin}/verify/${certificate.certificate_number}`;
+            const text = `I just completed a course at Mortal Tech School! 🎓\n\nVerify my certificate: ${verifyUrl}`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Mortal Tech School Certificate',
+                    text: text,
+                    url: verifyUrl
+                });
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(verifyUrl);
+                alert('Certificate link copied to clipboard!');
+            }
+        }
+
+        // Initialize
+        initializeCertificate();
+    </script>
+</body>
+</html>

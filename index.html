@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="description" content="Mortal Tech School | Cyber Universe Academy - Master Cybersecurity, OSINT & AI with practical training and labs.">
+    <title>Mortal Tech School | Cyber Universe Academy</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Razorpay Standard Checkout SDK -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --cyber-purple: #bc13fe;
+            --cyber-green: #39ff14;
+            --space-black: #050505;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--space-black);
+            color: #fff;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .font-cyber { font-family: 'Orbitron', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+        .glass {
+            background: rgba(10, 10, 15, 0.75);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+        }
+
+        .neon-text { text-shadow: 0 0 12px currentColor; }
+        .neon-border { border: 1px solid rgba(0, 243, 255, 0.3); box-shadow: 0 0 15px rgba(0, 243, 255, 0.12); }
+        .section-title { letter-spacing: 0.15em; text-transform: uppercase; }
+
+        .cta-glow {
+            box-shadow: 0 0 0 rgba(0,243,255,0), 0 0 20px rgba(0,243,255,0.3);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .cta-glow:hover, .cta-glow:active {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 25px rgba(0,243,255,0.7), 0 0 50px rgba(188,19,254,0.3);
+        }
+
+        /* Hero Orb Animation */
+        .hero-orb {
+            position: relative;
+            width: min(320px, 85vw);
+            height: min(320px, 85vw);
+            border-radius: 50%;
+            margin: 0 auto 2rem;
+            background: radial-gradient(circle at 30% 30%, rgba(0,243,255,0.35), rgba(10,10,25,0.3) 48%, rgba(0,0,0,0) 70%),
+                        radial-gradient(circle at 70% 70%, rgba(188,19,254,0.4), rgba(0,0,0,0) 65%);
+            border: 1px solid rgba(0,243,255,0.3);
+            box-shadow: inset 0 0 30px rgba(0,243,255,0.15), 0 0 35px rgba(188,19,254,0.15);
+            overflow: hidden;
+        }
+        .hero-orb::before {
+            content: '';
+            position: absolute;
+            inset: 12%;
+            border-radius: 50%;
+            border: 1px solid rgba(0,243,255,0.25);
+            box-shadow: 0 0 25px rgba(0,243,255,0.3);
+        }
+        .hero-orb::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle at center, rgba(255,255,255,0.85) 0 1px, transparent 1px),
+                              linear-gradient(90deg, transparent 49%, rgba(0,243,255,0.25) 50%, transparent 51%),
+                              linear-gradient(transparent 49%, rgba(188,19,254,0.2) 50%, transparent 51%);
+            background-size: 18px 18px, 100% 100%, 100% 100%;
+            opacity: 0.4;
+            animation: rotateGrid 20s linear infinite;
+        }
+        .orb-core {
+            position: absolute;
+            inset: 24%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,243,255,0.55), rgba(0,243,255,0.1) 45%, transparent 70%);
+            box-shadow: 0 0 40px rgba(0,243,255,0.7);
+            animation: pulse 3.5s ease-in-out infinite;
+        }
+        .orb-network {
+            position: absolute;
+            inset: 16%;
+            border-radius: 50%;
+            border: 1px dashed rgba(0,243,255,0.45);
+            animation: spin 22s linear infinite;
+        }
+
+        .course-card {
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .course-card:hover {
+            border-color: rgba(0,243,255,0.6);
+            box-shadow: 0 0 22px rgba(0,243,255,0.2), 0 0 35px rgba(188,19,254,0.15);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .reveal.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes pulse { 0%,100% { transform: scale(0.96); opacity: .7; } 50% { transform: scale(1.05); opacity: 1; } }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes rotateGrid { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #030305;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease;
+        }
+
+        /* Background Visual Layers */
+        .galaxy-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            background: radial-gradient(circle at 50% 50%, #1a0b2e 0%, #020207 45%, #000 100%);
+        }
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-image: linear-gradient(rgba(0, 243, 255, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 243, 255, 0.04) 1px, transparent 1px);
+            background-size: 45px 45px;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        .matrix-rain {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+            opacity: 0.2;
+        }
+        .matrix-rain span {
+            position: absolute;
+            top: -10%;
+            font-size: 16px;
+            color: rgba(57, 255, 20, 0.8);
+            text-shadow: 0 0 6px rgba(57, 255, 20, 0.8);
+            animation: rain linear infinite;
+        }
+        @keyframes rain {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(112vh); }
+        }
+
+        .company-marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+        }
+        .company-marquee-track {
+            display: inline-flex;
+            gap: 1rem;
+            padding: 0.25rem 0;
+            animation: marquee 30s linear infinite;
+        }
+        .company-marquee:hover .company-marquee-track { animation-play-state: paused; }
+        @keyframes marquee {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        .badge-pill { border: 1px solid rgba(0,243,255,0.3); background: rgba(0,243,255,0.06); }
+        .career-pill { border: 1px solid rgba(188,19,254,0.35); background: rgba(188,19,254,0.08); }
+        .company-pill { min-width: 140px; border: 1px solid rgba(0,243,255,0.2); background: rgba(10, 15, 24, 0.7); text-align: center; }
+
+        .course-detail-shell { animation: detailEnter 0.45s ease both; }
+        .course-detail-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr); gap: 2rem; align-items: start; }
+        .checkout-card { position: sticky; top: 6rem; }
+        .detail-hero { background: linear-gradient(135deg, rgba(0,243,255,0.12), rgba(188,19,254,0.14)); }
+        
+        .lesson-row summary { 
+            list-style: none; 
+            cursor: pointer; 
+            outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+        .lesson-row summary::-webkit-details-marker { display: none; }
+        .lesson-row .toggle-icon { 
+            color: var(--neon-blue); 
+            font-size: 1.25rem; 
+            font-weight: bold; 
+            line-height: 1;
+            transition: transform 0.2s ease;
+        }
+        .lesson-row[open] .toggle-icon { transform: rotate(45deg); }
+        .detail-check::before { content: '✓'; color: var(--cyber-green); margin-right: 0.65rem; font-weight: 700; }
+        
+        @keyframes detailEnter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 900px) { .course-detail-grid { grid-template-columns: 1fr; } .checkout-card { position: static; } }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: rgba(0,243,255,0.3); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0,243,255,0.6); }
+    </style>
+</head>
+<body class="selection:bg-cyan-500/30">
+
+    <div id="loader">
+        <h1 class="font-cyber text-2xl md:text-3xl mb-4 tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-600 animate-pulse text-center px-4">MORTAL TECH SCHOOL</h1>
+        <div class="w-56 h-1 bg-gray-800 rounded-full overflow-hidden"><div id="progress" class="h-full bg-cyan-500 w-0 transition-all duration-200"></div></div>
+        <p class="mt-4 text-[11px] tracking-[0.25em] uppercase text-gray-400">Initializing Cyber Environment...</p>
+    </div>
+
+    <!-- Background Layers -->
+    <div class="galaxy-bg"></div>
+    <div class="grid-overlay"></div>
+    <div class="matrix-rain" id="matrixRain"></div>
+
+    <!-- Floating Anonymous Live Social Proof Toaster -->
+    <div id="liveToaster" class="fixed bottom-6 left-6 z-50 glass border border-cyan-500/40 p-4 rounded-2xl shadow-2xl max-w-sm transform translate-y-32 opacity-0 transition-all duration-500 flex items-center gap-3.5 hidden sm:flex">
+        <div class="text-2xl p-2 rounded-xl bg-cyan-500/20 text-cyan-300">⚡</div>
+        <div>
+            <p id="toasterText" class="text-xs text-white font-medium">Anonymous Operator from Tokyo, Japan enrolled in Bootcamp</p>
+            <p id="toasterSub" class="text-[10px] text-cyan-400 mt-0.5">Verified Enrollment • Just now</p>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar with Dynamic Currency Badge & Selector -->
+    <nav class="fixed w-full z-40 glass border-b border-white/10 px-4 md:px-10 py-3 flex justify-between items-center">
+        <a href="#home" class="font-cyber text-lg md:text-xl tracking-tighter text-cyan-400 font-bold">Mortal Tech School</a>
+        
+        <!-- Desktop Nav -->
+        <div class="hidden lg:flex space-x-6 text-xs uppercase tracking-widest font-bold items-center">
+            <a href="#home" class="hover:text-cyan-400 transition py-2">Home</a>
+            <a href="#terminal" class="hover:text-cyan-400 transition py-2">Cyber Terminal</a>
+            <a href="#roadmap" class="hover:text-cyan-400 transition py-2">Roadmap</a>
+            <a href="#courses" class="hover:text-cyan-400 transition py-2">Courses</a>
+            <a href="#vault" class="hover:text-cyan-400 transition py-2">Resource Vaults</a>
+            <a href="https://community.mortaltechschool.in/" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-400 transition py-2">Community</a>
+            <a href="#socials" class="hover:text-cyan-400 transition py-2">Socials</a>
+            
+            <!-- Manual Currency Selector Pill -->
+            <select id="currencySelector" onchange="manualCurrencyChange(this.value)" class="bg-black/80 border border-cyan-500/40 text-cyan-300 text-[11px] rounded-lg px-2 py-1 focus:outline-none cursor-pointer">
+                <option value="domestic">🇮🇳 INR (₹)</option>
+                <option value="high_income_usd">🇺🇸 USD ($)</option>
+                <option value="high_income_eur">🇪🇺 EUR (€)</option>
+                <option value="high_income_gbp">🇬🇧 GBP (£)</option>
+                <option value="low_income">🌍 Global PPP ($)</option>
+            </select>
+
+            <a href="#course-bootcamp" class="course-route-btn cta-glow px-5 py-2 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-bold text-xs" data-target="bootcamp">Explore Academy</a>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobileMenuBtn" aria-label="Toggle navigation menu" class="lg:hidden p-2 text-cyan-400 focus:outline-none">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+    </nav>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-lg flex flex-col justify-center items-center space-y-6 text-lg uppercase tracking-wider font-cyber transform translate-x-full transition-transform duration-300 lg:hidden">
+        <button id="closeMenuBtn" aria-label="Close navigation menu" class="absolute top-6 right-6 text-2xl text-cyan-400 p-2">✕</button>
+        <a href="#home" class="mobile-nav-link hover:text-cyan-400 transition">Home</a>
+        <a href="#terminal" class="mobile-nav-link hover:text-cyan-400 transition">Cyber Terminal</a>
+        <a href="#roadmap" class="mobile-nav-link hover:text-cyan-400 transition">Roadmap</a>
+        <a href="#courses" class="mobile-nav-link hover:text-cyan-400 transition">Courses</a>
+        <a href="#vault" class="mobile-nav-link hover:text-cyan-400 transition">Resource Vaults</a>
+        <a href="https://community.mortaltechschool.in/" target="_blank" rel="noopener noreferrer" class="mobile-nav-link hover:text-cyan-400 transition">Community</a>
+        <a href="#socials" class="mobile-nav-link hover:text-cyan-400 transition">Socials</a>
+        <a href="#course-bootcamp" class="course-route-btn cta-glow px-8 py-3 rounded-full bg-cyan-400 text-black font-bold text-sm" data-target="bootcamp">Explore Academy</a>
+    </div>
+
+    <!-- ================= MAIN LANDING VIEW ================= -->
+    <div id="landing-view">
+        <!-- Hero Section -->
+        <section id="home" class="min-h-screen flex items-center justify-center pt-28 pb-16 text-center px-4 sm:px-6">
+            <div class="max-w-4xl mx-auto">
+                <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 text-[10px] sm:text-xs uppercase tracking-[0.255em] text-cyan-300">
+                    <span id="detectedRegionBadge">📍 Detecting Regional Pricing...</span>
+                </div>
+                
+                <div class="hero-orb reveal">
+                    <div class="orb-network"></div>
+                    <div class="orb-core"></div>
+                </div>
+
+                <h1 class="text-3xl sm:text-5xl md:text-6xl font-cyber font-black mb-6 leading-tight uppercase">
+                    <span class="inline-block text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-cyan-400 to-purple-500 neon-text">Master Cybersecurity & AI.</span><br>
+                    <span class="text-white/90">Secure The Future.</span>
+                </h1>
+                
+                <p class="text-gray-400 text-sm sm:text-base md:text-lg mb-8 max-w-2xl mx-auto">A premium cybersecurity learning platform for students, career builders, and future-ready tech leaders.</p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <a href="#courses" class="cta-glow w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-bold rounded-full text-sm transition">Explore All Courses</a>
+                    <button onclick="openQuizModal()" class="w-full sm:w-auto px-8 py-4 border border-cyan-500 text-cyan-400 font-bold rounded-full hover:bg-cyan-500/10 transition text-sm flex items-center justify-center gap-2">
+                        <span>🎯 Find My Career Track</span>
+                    </button>
+                    <a href="https://community.mortaltechschool.in/" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-8 py-4 border border-purple-500/60 bg-purple-500/10 text-purple-300 font-bold rounded-full hover:bg-purple-500/20 transition text-sm flex items-center justify-center gap-2 shadow-lg shadow-purple-500/10">
+                        <span>🌐 Join Community</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Browser CTF Terminal Sandbox -->
+        <section id="terminal" class="py-16 px-4 sm:px-6 max-w-5xl mx-auto reveal">
+            <div class="glass border border-cyan-500/50 rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+                <div class="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
+                    <div class="flex items-center gap-2">
+                        <span class="h-3 w-3 rounded-full bg-red-500 inline-block"></span>
+                        <span class="h-3 w-3 rounded-full bg-yellow-500 inline-block"></span>
+                        <span class="h-3 w-3 rounded-full bg-green-500 inline-block"></span>
+                        <span class="ml-2 font-mono text-xs text-gray-400 font-bold">mortal-terminal-v2.6 ~ root@mts-academy</span>
+                    </div>
+                    <span class="text-[10px] text-cyan-300 uppercase tracking-widest font-mono hidden sm:inline">CTF Playground Enabled</span>
+                </div>
+
+                <div id="terminalBody" class="font-mono text-xs sm:text-sm text-cyan-400 space-y-2 h-64 overflow-y-auto leading-relaxed pr-2">
+                    <p class="text-gray-400">⚡ Welcome to the Mortal Tech School Interactive Shell. Type <span class="text-white font-bold bg-white/10 px-1.5 py-0.5 rounded">help</span> or <span class="text-white font-bold bg-white/10 px-1.5 py-0.5 rounded">scan</span> to explore commands.</p>
+                </div>
+
+                <div class="mt-4 flex items-center gap-2 border-t border-white/10 pt-3">
+                    <span class="text-green-400 font-mono text-sm font-bold">root@mts:~$</span>
+                    <input id="termInput" type="text" placeholder="Type a command (e.g. scan, whois, decrypt)..." class="w-full bg-transparent font-mono text-sm text-white focus:outline-none placeholder-gray-600" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Clickable Career Roadmap -->
+        <section id="roadmap" class="py-20 px-4 sm:px-6 max-w-7xl mx-auto reveal">
+            <div class="text-center mb-16">
+                <p class="text-cyan-300 uppercase tracking-[0.3em] text-xs mb-2">Zero to Hero Pathway</p>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-cyber section-title text-white">Your Cybersecurity Career Roadmap</h2>
+                <p class="text-sm text-gray-400 max-w-xl mx-auto mt-2">Click any stage to instantly view its curriculum and unlock access.</p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
+                <!-- Roadmap Step 1 -> Bootcamp -->
+                <div onclick="navigateTo('course-bootcamp')" class="glass p-6 border-l-4 border-cyan-400 flex flex-col justify-between hover:scale-105 hover:border-cyan-300 transition cursor-pointer group">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-3xl font-cyber font-bold text-cyan-400">01</span>
+                            <span class="text-xs text-cyan-400 opacity-0 group-hover:opacity-100 transition">&rarr;</span>
+                        </div>
+                        <h3 class="font-cyber text-lg text-white mt-2 mb-2 group-hover:text-cyan-300 transition">Foundations &amp; Lab</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">VirtualBox setup, Kali Linux command line mastery, networking fundamentals, and TCP/IP reconnaissance.</p>
+                    </div>
+                    <span class="text-[10px] text-cyan-300 font-mono mt-4 flex items-center justify-between">
+                        <span>Module 1 &bull; Beginner</span>
+                        <span class="underline font-bold">View Track &rarr;</span>
+                    </span>
+                </div>
+
+                <!-- Roadmap Step 2 -> Digital Detective OSINT -->
+                <div onclick="navigateTo('course-osint')" class="glass p-6 border-l-4 border-purple-400 flex flex-col justify-between hover:scale-105 hover:border-purple-300 transition cursor-pointer group">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-3xl font-cyber font-bold text-purple-400">02</span>
+                            <span class="text-xs text-purple-400 opacity-0 group-hover:opacity-100 transition">&rarr;</span>
+                        </div>
+                        <h3 class="font-cyber text-lg text-white mt-2 mb-2 group-hover:text-purple-300 transition">OSINT &amp; Recon</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">Sock Puppets, digital footprint discovery, satellite investigations, email/phone tracing, and Dark Web research.</p>
+                    </div>
+                    <span class="text-[10px] text-purple-300 font-mono mt-4 flex items-center justify-between">
+                        <span>Module 2 &bull; Intelligence</span>
+                        <span class="underline font-bold">View Track &rarr;</span>
+                    </span>
+                </div>
+
+                <!-- Roadmap Step 3 -> Black Hat Pentesting -->
+                <div onclick="navigateTo('course-blackhat')" class="glass p-6 border-l-4 border-pink-400 flex flex-col justify-between hover:scale-105 hover:border-pink-300 transition cursor-pointer group">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-3xl font-cyber font-bold text-pink-400">03</span>
+                            <span class="text-xs text-pink-400 opacity-0 group-hover:opacity-100 transition">&rarr;</span>
+                        </div>
+                        <h3 class="font-cyber text-lg text-white mt-2 mb-2 group-hover:text-pink-300 transition">Web App Pentest</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">OWASP Top 10 vulnerabilities, manual SQL injection, Burp Suite automation, XSS payloads, and CSRF.</p>
+                    </div>
+                    <span class="text-[10px] text-pink-300 font-mono mt-4 flex items-center justify-between">
+                        <span>Module 3 &bull; Exploitation</span>
+                        <span class="underline font-bold">View Track &rarr;</span>
+                    </span>
+                </div>
+
+                <!-- Roadmap Step 4 -> Android Bug Bounty -->
+                <div onclick="navigateTo('course-android')" class="glass p-6 border-l-4 border-green-400 flex flex-col justify-between hover:scale-105 hover:border-green-300 transition cursor-pointer group">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-3xl font-cyber font-bold text-green-400">04</span>
+                            <span class="text-xs text-green-400 opacity-0 group-hover:opacity-100 transition">&rarr;</span>
+                        </div>
+                        <h3 class="font-cyber text-lg text-white mt-2 mb-2 group-hover:text-green-300 transition">Mobile &amp; Bounty</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">Android app reverse engineering with Jadx/Drozer, SSL pinning bypass, root detection avoidance, and bug hunting.</p>
+                    </div>
+                    <span class="text-[10px] text-green-300 font-mono mt-4 flex items-center justify-between">
+                        <span>Module 4 &bull; Professional Bounty</span>
+                        <span class="underline font-bold">View Track &rarr;</span>
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Student Experience Highlights -->
+        <section id="learning" class="py-20 px-4 sm:px-6 max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <p class="text-cyan-300 uppercase tracking-[0.3em] text-xs mb-2">Student Learning Experience</p>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-cyber section-title text-white">Learn with real-world execution</h2>
+            </div>
+            
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="glass p-6 hover:border-cyan-500/60 transition duration-300">
+                    <div class="text-2xl text-cyan-400 mb-3">▶</div>
+                    <h3 class="font-cyber text-lg mb-2">Video Lessons</h3>
+                    <p class="text-sm text-gray-400">Structured modules for mastering core concepts quickly.</p>
+                </div>
+                <div class="glass p-6 hover:border-purple-500/60 transition duration-300">
+                    <div class="text-2xl text-purple-400 mb-3">⚙</div>
+                    <h3 class="font-cyber text-lg mb-2">Practical Labs</h3>
+                    <p class="text-sm text-gray-400">Hands-on environments that simulate real security workflows.</p>
+                </div>
+                <div class="glass p-6 hover:border-green-500/60 transition duration-300">
+                    <div class="text-2xl text-green-400 mb-3">🛠</div>
+                    <h3 class="font-cyber text-lg mb-2">Real Security Tools</h3>
+                    <p class="text-sm text-gray-400">Learn through live tools used in the field.</p>
+                </div>
+                <div class="glass p-6 hover:border-cyan-500/60 transition duration-300">
+                    <div class="text-2xl text-cyan-400 mb-3">📝</div>
+                    <h3 class="font-cyber text-lg mb-2">Assignments</h3>
+                    <p class="text-sm text-gray-400">Progressive milestones that reinforce each module.</p>
+                </div>
+                <div class="glass p-6 hover:border-purple-500/60 transition duration-300">
+                    <div class="text-2xl text-purple-400 mb-3">🏆</div>
+                    <h3 class="font-cyber text-lg mb-2">Challenges</h3>
+                    <p class="text-sm text-gray-400">Sharpen your reasoning with elite-level labs.</p>
+                </div>
+                <div class="glass p-6 hover:border-green-500/60 transition duration-300">
+                    <div class="text-2xl text-green-400 mb-3">🎖</div>
+                    <h3 class="font-cyber text-lg mb-2">Certificates</h3>
+                    <p class="text-sm text-gray-400">Professionally recognized proof of your progress.</p>
+                </div>
+                <div class="glass p-6 sm:col-span-2 lg:col-span-3 hover:border-cyan-500/60 transition duration-300 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <div class="text-3xl text-cyan-400">👥</div>
+                    <div>
+                        <h3 class="font-cyber text-lg">Community Support</h3>
+                        <p class="text-sm text-gray-400 mt-1">Join live discussions, updates, and direct support on our global network.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= LIVE SEARCH & CATALOG SECTION ================= -->
+        <section id="courses" class="py-20 px-4 sm:px-6 max-w-7xl mx-auto reveal">
+            <div class="text-center mb-10">
+                <p class="text-cyan-300 uppercase tracking-[0.3em] text-xs mb-2">Cyber Training Modules</p>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-cyber section-title text-white">Explore Courses &amp; Resource Hubs</h2>
+            </div>
+
+            <!-- Live Filter & Search Bar -->
+            <div class="max-w-3xl mx-auto mb-12">
+                <div class="glass p-3 rounded-2xl flex flex-col sm:flex-row items-center gap-3 border border-cyan-500/30">
+                    <div class="relative w-full flex-1">
+                        <span class="absolute left-3.5 top-3 text-gray-400 text-sm">🔍</span>
+                        <input id="catalogSearchInput" type="text" placeholder="Search by topic, tool (e.g. OSINT, Wi-Fi, Drozer, Burp)..." class="w-full bg-black/40 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 w-full sm:w-auto justify-center">
+                        <button onclick="filterCatalog('all')" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-black">All</button>
+                        <button onclick="filterCatalog('bootcamp')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold glass text-gray-300 hover:text-white">Bootcamp</button>
+                        <button onclick="filterCatalog('osint')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold glass text-gray-300 hover:text-white">OSINT</button>
+                        <button onclick="filterCatalog('bounty')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold glass text-gray-300 hover:text-white">Bounty</button>
+                        <button onclick="filterCatalog('vault')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold glass text-gray-300 hover:text-white">Vaults</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="courseCatalogGrid" class="grid md:grid-cols-2 gap-8">
+                
+                <!-- Course 1 (Flagship Bootcamp) -->
+                <article class="course-card glass p-6 border border-cyan-500/40 flex flex-col justify-between" data-category="bootcamp" data-tags="ethical hacking cybersecurity forensics kali linux metasploit network wifi">
+                    <div>
+                        <div class="mb-4 overflow-hidden rounded-xl border border-cyan-500/30 aspect-video relative group">
+                            <img src="https://media-cdn.cosmofeed.com/chat/Create-a-premium-minimalist-course-cover-image-for--Ethical---Unethical-Hacking--Cybersecurity---Digital-Forensics-Bootcamp-2026-23-08-07-04-38.png" alt="Bootcamp Cover" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                        </div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] uppercase tracking-[0.25em] text-cyan-300">Flagship Track</span>
+                            <span class="badge-pill px-3 py-1 rounded-full text-[10px]">199 Lessons</span>
+                        </div>
+                        <div class="mb-3 flex items-center gap-2">
+                            <span data-price-bootcamp class="font-cyber text-lg text-cyan-300 font-bold">₹449</span>
+                            <span data-strike-bootcamp class="text-xs text-gray-500 line-through">₹6,999</span>
+                            <span data-discount-bootcamp class="rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] text-emerald-400 font-bold">93% OFF</span>
+                        </div>
+                        <h3 class="font-cyber text-lg text-white mb-2 leading-tight">Unethical/Ethical Hacking, Cybersecurity & Forensics Bootcamp</h3>
+                        <p class="text-xs text-cyan-200/90 mb-2 font-medium">Complete Zero to Hero Training</p>
+                        <p class="text-sm text-gray-400 mb-4">Master cybersecurity fundamentals, ethical & adversarial hacking, OSINT, networking, digital forensics and bug bounty.</p>
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            <span class="badge-pill px-2 py-1 rounded-full text-[10px]">OSINT</span>
+                            <span class="badge-pill px-2 py-1 rounded-full text-[10px]">Forensics</span>
+                            <span class="badge-pill px-2 py-1 rounded-full text-[10px]">Web Security</span>
+                            <span class="badge-pill px-2 py-1 rounded-full text-[10px]">Android Bounty</span>
+                        </div>
+                    </div>
+                    <a href="#course-bootcamp" class="course-route-btn cta-glow inline-flex items-center justify-center w-full rounded-full bg-cyan-400 text-black font-bold py-3.5 text-sm" data-target="bootcamp">View Full Curriculum &amp; Enroll</a>
+                </article>
+
+                <!-- Course 2 (Digital Detective OSINT) -->
+                <article class="course-card glass p-6 border border-cyan-400/40 flex flex-col justify-between" data-category="osint" data-tags="osint detective tracking investigator sock puppets dark web search social media">
+                    <div>
+                        <div class="mb-4 overflow-hidden rounded-xl border border-cyan-400/30 aspect-video relative group">
+                            <img src="https://media-cdn.cosmofeed.com/chat/Your-paragraph-text--21--2026-22-04-04-45-45.png" alt="Digital Detective OSINT Cover" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                        </div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] uppercase tracking-[0.25em] text-cyan-300">Digital Intelligence</span>
+                            <span class="badge-pill px-3 py-1 rounded-full text-[10px]">47 Lessons</span>
+                        </div>
+                        <div class="mb-3 flex items-center gap-2">
+                            <span data-price-osint class="font-cyber text-lg text-cyan-300 font-bold">₹299</span>
+                            <span data-strike-osint class="text-xs text-gray-500 line-through">₹999</span>
+                            <span data-discount-osint class="rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] text-emerald-400 font-bold">70% OFF</span>
+                        </div>
+                        <h3 class="font-cyber text-lg text-white mb-2 leading-tight">Digital Detective: Master OSINT & Real-World Investigations</h3>
+                        <p class="text-xs text-cyan-200/90 mb-2 font-medium">Open Source Intelligence (OSINT)</p>
+                        <p class="text-sm text-gray-400 mb-4">Track digital footprints, uncover fake profiles, explore Dark Web search methods, and turn scattered data into actionable intelligence.</p>
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            <span class="badge-pill px-2 py-1 rounded-full text-[10px]">Sock Puppets</span>
+                            <span class="badge-pill px-2 py-1 rounded-full text-[10px]">Image EXIF</span>
+                            <span class="badge-pill px-2 py-1 rounded-full text-[10px]">Satellite OSINT</span>
+                            <span class="badge-pill px-2 py-1 rounded-full text-[10px]">Dark Web</span>
+                        </div>
+                    </div>
+                    <a href="#course-osint" class="course-route-btn cta-glow inline-flex items-center justify-center w-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-bold py-3.5 text-sm" data-target="osint">View Full Curriculum &amp; Enroll</a>
+                </article>
+
+                <!-- Course 3 (Black Hat Course) -->
+                <article class="course-card glass p-6 border border-purple-500/40 flex flex-col justify-between" data-category="bootcamp" data-tags="black hat wifi hacking kali linux payloads metasploit anonsurf">
+                    <div>
+                        <div class="mb-4 overflow-hidden rounded-xl border border-purple-500/30 aspect-video relative group">
+                            <img src="https://media-cdn.cosmofeed.com/chat/ethical-hacking-and-cyber-security--2--2025-24-12-04-32-21.png" alt="Black Hat Hacking Cover" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                        </div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] uppercase tracking-[0.25em] text-purple-300">Advanced Practice</span>
+                            <span class="badge-pill px-3 py-1 rounded-full text-[10px]">42 Lessons</span>
+                        </div>
+                        <div class="mb-3 flex items-center gap-2">
+                            <span data-price-blackhat class="font-cyber text-lg text-purple-300 font-bold">₹299</span>
+                            <span data-strike-blackhat class="text-xs text-gray-500 line-through">₹1,999</span>
+                            <span data-discount-blackhat class="rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] text-emerald-400 font-bold">85% OFF</span>
+                        </div>
+                        <h3 class="font-cyber text-lg text-white mb-2 leading-tight">Complete Black Hat (Unethical) Hacking Course</h3>
+                        <p class="text-xs text-purple-200/90 mb-2 font-medium">Advanced Attack Simulations</p>
+                        <p class="text-sm text-gray-400 mb-4">Hands-on practice using real tools: Kali Linux, WiFi jamming, WPA/WPA2 cracking, Metasploit, Beelogger, and Shodan IoT.</p>
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            <span class="badge-pill px-2 py-1 rounded-full text-[10px]">WiFi Hacking</span>
+                            <span class="badge-pill px-2 py-1 rounded-full text-[10px]">Payloads</span>
+                            <span class="badge-pill px-2 py-1 rounded-full text-[10px]">Anonymity</span>
+                        </div>
+                    </div>
+                    <a href="#course-blackhat" class="course-route-btn cta-glow inline-flex items-center justify-center w-full rounded-full bg-purple-500 text-white font-bold py-3.5 text-sm" data-target="blackhat">View Full Curriculum &amp; Enroll</a>
+                </article>
+
+                <!-- Course 4 (Android Bug Bounty) -->
+                <article class="course-card glass p-6 border border-green-500/40 flex flex-col justify-between" data-category="bounty" data-tags="android mobile bug bounty drozer jadx smali burp suite apk reverse">
+                    <div>
+                        <div class="mb-4 overflow-hidden rounded-xl border border-green-500/30 aspect-video relative group">
+                            <img src="https://media-cdn.cosmofeed.com/chat/ethical-hacking-and-cyber-security--1--2025-24-12-03-17-59.png" alt="Android App Bug Bounty Cover" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                        </div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] uppercase tracking-[0.25em] text-green-300">Bug Bounty Track</span>
+                            <span class="badge-pill px-3 py-1 rounded-full text-[10px]">20 Lessons</span>
+                        </div>
+                        <div class="mb-3 flex items-center gap-2">
+                            <span data-price-android class="font-cyber text-lg text-green-300 font-bold">₹299</span>
+                            <span data-strike-android class="text-xs text-gray-500 line-through">₹1,999</span>
+                            <span data-discount-android class="rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] text-emerald-400 font-bold">85% OFF</span>
+                        </div>
+                        <h3 class="font-cyber text-lg text-white mb-2 leading-tight">Hack Android Apps Like a Pro</h3>
+                        <p class="text-xs text-green-200/90 mb-2 font-medium">Complete Bug Bounty Course</p>
+                        <p class="text-sm text-gray-400 mb-4">Learn how hackers break Android apps, bypass root detection/SSL, decompile APKs with Jadx/Drozer, and claim bounties.</p>
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            <span class="badge-pill px-2 py-1 rounded-full text-[10px]">Drozer</span>
+                            <span class="badge-pill px-2 py-1 rounded-full text-[10px]">APK Reverse</span>
+                            <span class="badge-pill px-2 py-1 rounded-full text-[10px]">Burp Mobile</span>
+                        </div>
+                    </div>
+                    <a href="#course-android" class="course-route-btn cta-glow inline-flex items-center justify-center w-full rounded-full bg-green-400 text-black font-bold py-3.5 text-sm" data-target="android">View Full Curriculum &amp; Enroll</a>
+                </article>
+            </div>
+        </section>
+
+        <!-- ================= PREMIUM DIGITAL RESOURCE ARSENAL ================= -->
+        <section id="vault" class="py-20 px-4 sm:px-6 bg-white/[0.02] reveal">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-12">
+                    <p class="text-cyan-300 uppercase tracking-[0.3em] text-xs mb-2">IMMORTAL VAULT</p>
+                    <h2 class="text-2xl sm:text-3xl md:text-4xl font-cyber section-title text-white">Premium digital resource arsenal</h2>
+                    <p class="text-sm text-gray-400 max-w-xl mx-auto mt-2">Browser-based dashboards, intelligence toolkits, and threat libraries with instant access.</p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    
+                    <!-- Vault 1: OSINT Vault 900+ Tools -->
+                    <div class="glass p-5 neon-border course-card flex flex-col justify-between" data-category="vault" data-tags="vault 900 osint tools reconnaissance database">
+                        <div>
+                            <div class="mb-4 overflow-hidden rounded-xl border border-cyan-400/30 aspect-video relative group">
+                                <img src="https://media-cdn.cosmofeed.com/chat/ethical-hacking-and-cyber-security-2026-29-04-10-58-54.png?w=640&q=75" alt="OSINT Vault 900+" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            </div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-cyan-300 text-[10px] uppercase tracking-[0.25em]">IMMORTAL OSINT VAULT</span>
+                                <span class="badge-pill px-2 py-0.5 rounded-full text-[10px]">900+ Tools</span>
+                            </div>
+                            <h3 class="font-cyber font-bold mb-2 text-white text-sm">IMMORTAL OSINT Vault – 900+ Categorized Tools</h3>
+                            <div class="mb-3 flex items-center gap-2">
+                                <span data-price-osint900 class="font-cyber text-base text-cyan-300 font-bold">₹199</span>
+                                <span data-strike-osint900 class="text-xs text-gray-500 line-through">₹497</span>
+                                <span data-discount-osint900 class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] text-emerald-400 font-bold">60% OFF</span>
+                            </div>
+                            <p class="text-gray-400 text-xs mb-4">Command center for digital investigation divided into 19 specialized categories: SOCMINT, GEOINT, Dark Web, and Recon.</p>
+                        </div>
+                        <a href="#vault-osint900" class="course-route-btn cta-glow inline-flex items-center justify-center px-4 py-2.5 rounded-full border border-cyan-400 text-cyan-300 text-xs font-bold uppercase tracking-widest text-center" data-target="osint900">Explore Arsenal →</a>
+                    </div>
+
+                    <!-- Vault 2: 400+ Cyber Experts Dashboard -->
+                    <div class="glass p-5 neon-border course-card flex flex-col justify-between" data-category="vault" data-tags="vault 400 cyber experts hackers dashboard">
+                        <div>
+                            <div class="mb-4 overflow-hidden rounded-xl border border-purple-400/30 aspect-video relative group">
+                                <img src="https://media-cdn.cosmofeed.com/chat/ethical-hacking-and-cyber-security--5--2025-28-12-07-16-23.png?w=640&q=75" alt="400+ Cyber Tools Vault" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            </div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-purple-300 text-[10px] uppercase tracking-[0.25em]">CYBER ARSENAL</span>
+                                <span class="badge-pill px-2 py-0.5 rounded-full text-[10px]">400+ Tools</span>
+                            </div>
+                            <h3 class="font-cyber font-bold mb-2 text-white text-sm">400+ Tools Used by Cyber Experts and Hackers</h3>
+                            <div class="mb-3 flex items-center gap-2">
+                                <span data-price-cyber400 class="font-cyber text-base text-purple-300 font-bold">₹149</span>
+                                <span data-strike-cyber400 class="text-xs text-gray-500 line-through">₹499</span>
+                                <span data-discount-cyber400 class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] text-emerald-400 font-bold">70% OFF</span>
+                            </div>
+                            <p class="text-gray-400 text-xs mb-4">All-in-one browser dashboard with tools across OSINT, mobile security, web pentesting, network WiFi, and cloud forensics.</p>
+                        </div>
+                        <a href="#vault-cyber400" class="course-route-btn cta-glow inline-flex items-center justify-center px-4 py-2.5 rounded-full border border-purple-400 text-purple-300 text-xs font-bold uppercase tracking-widest text-center" data-target="cyber400">Explore Arsenal →</a>
+                    </div>
+
+                    <!-- Vault 3: Digital Detective Kit -->
+                    <div class="glass p-5 neon-border course-card flex flex-col justify-between" data-category="vault" data-tags="vault digital detective kit location osint">
+                        <div>
+                            <div class="mb-4 overflow-hidden rounded-xl border border-cyan-400/30 aspect-video relative group">
+                                <img src="https://media-cdn.cosmofeed.com/chat/ethical-hacking-and-cyber-security--4--2025-27-12-09-49-45.png?w=640&q=75" alt="Digital Detective Kit" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            </div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-cyan-300 text-[10px] uppercase tracking-[0.25em]">DETECTIVE KIT</span>
+                                <span class="badge-pill px-2 py-0.5 rounded-full text-[10px]">Private OSINT</span>
+                            </div>
+                            <h3 class="font-cyber font-bold mb-2 text-white text-sm">IMMORTAL VAULT: The All-in-One Digital Detective Kit</h3>
+                            <div class="mb-3 flex items-center gap-2">
+                                <span data-price-detective class="font-cyber text-base text-cyan-300 font-bold">₹149</span>
+                                <span data-strike-detective class="text-xs text-gray-500 line-through">₹499</span>
+                                <span data-discount-detective class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] text-emerald-400 font-bold">70% OFF</span>
+                            </div>
+                            <p class="text-gray-400 text-xs mb-4">Find anyone, track digital footprints, discover connected profiles, analyze emails/phone numbers, and run satellite investigations.</p>
+                        </div>
+                        <a href="#vault-detective" class="course-route-btn cta-glow inline-flex items-center justify-center px-4 py-2.5 rounded-full border border-cyan-400 text-cyan-300 text-xs font-bold uppercase tracking-widest text-center" data-target="detective">Explore Arsenal →</a>
+                    </div>
+
+                    <!-- Vault 4: Malware, RAT & Trojan Resource Library -->
+                    <div class="glass p-5 neon-border course-card flex flex-col justify-between" data-category="vault" data-tags="vault malware rat trojan threat research">
+                        <div>
+                            <div class="mb-4 overflow-hidden rounded-xl border border-green-400/30 aspect-video relative group">
+                                <img src="https://media-cdn.cosmofeed.com/chat/ethical-hacking-and-cyber-security--2--2025-24-12-04-32-21.png" alt="Malware RAT Library" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            </div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-green-300 text-[10px] uppercase tracking-[0.25em]">THREAT RESEARCH</span>
+                                <span class="badge-pill px-2 py-0.5 rounded-full text-[10px]">200+ Resources</span>
+                            </div>
+                            <h3 class="font-cyber font-bold mb-2 text-white text-sm">IMMORTAL Malware, RAT & Trojan Resource Library</h3>
+                            <div class="mb-3 flex items-center gap-2">
+                                <span data-price-malware class="font-cyber text-base text-green-300 font-bold">₹149</span>
+                                <span data-strike-malware class="text-xs text-gray-500 line-through">₹499</span>
+                                <span data-discount-malware class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] text-emerald-400 font-bold">70% OFF</span>
+                            </div>
+                            <p class="text-gray-400 text-xs mb-4">Centralized access to 200+ cybersecurity threat intelligence feeds, malware repositories, and analysis platforms.</p>
+                        </div>
+                        <a href="#vault-malware" class="course-route-btn cta-glow inline-flex items-center justify-center px-4 py-2.5 rounded-full border border-green-400 text-green-300 text-xs font-bold uppercase tracking-widest text-center" data-target="malware">Explore Arsenal →</a>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Student Dashboard Preview -->
+        <section id="dashboard" class="py-20 px-4 sm:px-6 max-w-7xl mx-auto">
+            <div class="grid lg:grid-cols-[1.1fr_0.9fr] gap-8 items-center">
+                <div>
+                    <p class="text-purple-300 uppercase tracking-[0.3em] text-xs mb-2">Student Dashboard Preview</p>
+                    <h2 class="text-2xl sm:text-3xl md:text-4xl font-cyber section-title text-white mb-4">Track your progress in a futuristic workspace</h2>
+                    <p class="text-gray-400 text-sm max-w-xl">A clean interface for course progress, certificates, learning streak, and achievement milestones.</p>
+                </div>
+                <div class="glass p-5 sm:p-6 neon-border rounded-2xl sm:rounded-3xl">
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div class="glass p-3 sm:p-4"><p class="text-[10px] uppercase tracking-[0.2em] text-cyan-300">Progress</p><div class="mt-2 h-2 rounded-full bg-white/10"><div class="h-2 rounded-full bg-cyan-400" style="width: 78%"></div></div><p class="text-[11px] text-gray-300 mt-2">78% Complete</p></div>
+                        <div class="glass p-3 sm:p-4"><p class="text-[10px] uppercase tracking-[0.2em] text-purple-300">Lessons</p><p class="text-xl sm:text-2xl font-cyber text-white mt-1">300+</p></div>
+                        <div class="glass p-3 sm:p-4"><p class="text-[10px] uppercase tracking-[0.2em] text-green-300">Certificates</p><p class="text-xl sm:text-2xl font-cyber text-white mt-1">04</p></div>
+                        <div class="glass p-3 sm:p-4"><p class="text-[10px] uppercase tracking-[0.2em] text-yellow-300">Streak</p><p class="text-xl sm:text-2xl font-cyber text-white mt-1">18 Days</p></div>
+                    </div>
+                    <div class="glass p-4">
+                        <p class="text-[10px] uppercase tracking-[0.2em] text-cyan-300 mb-2">Achievements</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="badge-pill px-3 py-1.5 rounded-full text-[11px]">OSINT Detective</span>
+                            <span class="badge-pill px-3 py-1.5 rounded-full text-[11px]">Lab Master</span>
+                            <span class="badge-pill px-3 py-1.5 rounded-full text-[11px]">Bug Hunter</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Career & Companies Section -->
+        <section id="career" class="py-20 px-4 sm:px-6 max-w-7xl mx-auto reveal">
+            <div class="text-center mb-12">
+                <p class="text-cyan-300 uppercase tracking-[0.3em] text-xs mb-2">Launch Your Cybersecurity Career</p>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-cyber section-title text-white">Develop the skills leading companies look for.</h2>
+                <p class="text-sm text-gray-400 max-w-2xl mx-auto mt-3">Build industry-ready cybersecurity skills and prepare for opportunities across startups, global enterprises, and security firms.</p>
+            </div>
+
+            <div class="glass p-6 md:p-8 mb-12">
+                <div class="text-center mb-6">
+                    <p class="text-cyan-300 uppercase tracking-[0.25em] text-xs">Top Companies Hiring Cybersecurity Professionals</p>
+                </div>
+                <div class="company-marquee">
+                    <div class="company-marquee-track">
+                        <div class="company-pill px-4 py-2.5 rounded-full text-xs text-cyan-200">Google</div>
+                        <div class="company-pill px-4 py-2.5 rounded-full text-xs text-cyan-200">Microsoft</div>
+                        <div class="company-pill px-4 py-2.5 rounded-full text-xs text-cyan-200">Amazon (AWS)</div>
+                        <div class="company-pill px-4 py-2.5 rounded-full text-xs text-cyan-200">Apple</div>
+                        <div class="company-pill px-4 py-2.5 rounded-full text-xs text-cyan-200">Meta</div>
+                        <div class="company-pill px-4 py-2.5 rounded-full text-xs text-cyan-200">IBM</div>
+                        <div class="company-pill px-4 py-2.5 rounded-full text-xs text-cyan-200">Cisco</div>
+                        <div class="company-pill px-4 py-2.5 rounded-full text-xs text-cyan-200">Intel</div>
+                        <div class="company-pill px-4 py-2.5 rounded-full text-xs text-cyan-200">Cloudflare</div>
+                        <div class="company-pill px-4 py-2.5 rounded-full text-xs text-cyan-200">CrowdStrike</div>
+                        <div class="company-pill px-4 py-2.5 rounded-full text-xs text-cyan-200">Palo Alto</div>
+                        <div class="company-pill px-4 py-2.5 rounded-full text-xs text-cyan-200">Deloitte</div>
+                        <div class="company-pill px-4 py-2.5 rounded-full text-xs text-cyan-200">Accenture</div>
+                        <!-- Infinite duplicate -->
+                        <div class="company-pill px-4 py-2.5 rounded-full text-xs text-cyan-200">Google</div>
+                        <div class="company-pill px-4 py-2.5 rounded-full text-xs text-cyan-200">Microsoft</div>
+                        <div class="company-pill px-4 py-2.5 rounded-full text-xs text-cyan-200">Amazon (AWS)</div>
+                        <div class="company-pill px-4 py-2.5 rounded-full text-xs text-cyan-200">Apple</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mb-6">
+                <p class="text-cyan-300 uppercase tracking-[0.25em] text-xs">Career Opportunities After Learning</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                <div class="glass p-3 sm:p-4 career-pill text-center"><p class="text-xs sm:text-sm font-bold">Ethical Hacker</p></div>
+                <div class="glass p-3 sm:p-4 career-pill text-center"><p class="text-xs sm:text-sm font-bold">OSINT Investigator</p></div>
+                <div class="glass p-3 sm:p-4 career-pill text-center"><p class="text-xs sm:text-sm font-bold">SOC Analyst</p></div>
+                <div class="glass p-3 sm:p-4 career-pill text-center"><p class="text-xs sm:text-sm font-bold">Cybersecurity Analyst</p></div>
+                <div class="glass p-3 sm:p-4 career-pill text-center"><p class="text-xs sm:text-sm font-bold">Security Engineer</p></div>
+                <div class="glass p-3 sm:p-4 career-pill text-center"><p class="text-xs sm:text-sm font-bold">Incident Responder</p></div>
+                <div class="glass p-3 sm:p-4 career-pill text-center"><p class="text-xs sm:text-sm font-bold">Digital Forensics Expert</p></div>
+                <div class="glass p-3 sm:p-4 career-pill text-center"><p class="text-xs sm:text-sm font-bold">Bug Bounty Hunter</p></div>
+            </div>
+        </section>
+
+        <!-- ================= COMMUNITY SECTION ================= -->
+        <section id="community" class="py-20 px-4 sm:px-6 max-w-7xl mx-auto reveal">
+            <div class="glass p-6 sm:p-10 border-cyan-500/40">
+                <div class="text-center mb-10">
+                    <p class="text-cyan-300 uppercase tracking-[0.3em] text-xs mb-2">Community Network</p>
+                    <h2 class="text-2xl sm:text-3xl md:text-4xl font-cyber section-title text-white">Join The Mortal Tech School Community</h2>
+                    <p class="text-sm text-gray-400 mt-2 max-w-xl mx-auto">Get cybersecurity updates, resources, announcements and live discussions on our dedicated community platform.</p>
+                </div>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                    <a href="https://community.mortaltechschool.in/" target="_blank" rel="noopener noreferrer" class="cta-glow glass p-6 rounded-2xl border border-cyan-500/40 hover:border-cyan-400 transition flex flex-col items-center text-center sm:col-span-2 lg:col-span-1">
+                        <div class="text-3xl mb-3">🌐</div>
+                        <h3 class="font-cyber text-base text-cyan-300">Official Portal</h3>
+                        <p class="text-xs text-gray-300 mt-1">community.mortaltechschool.in</p>
+                    </a>
+                    <a href="https://www.youtube.com/@mortaltechschool" target="_blank" rel="noopener noreferrer" class="cta-glow glass p-6 rounded-2xl border border-red-500/40 hover:border-red-400 transition flex flex-col items-center text-center">
+                        <div class="text-3xl mb-3">📺</div>
+                        <h3 class="font-cyber text-base text-red-300">YouTube Channel</h3>
+                        <p class="text-xs text-gray-300 mt-1">@mortaltechschool</p>
+                    </a>
+                    <a href="https://www.instagram.com/mortaltechschool/" target="_blank" rel="noopener noreferrer" class="cta-glow glass p-6 rounded-2xl border border-pink-500/40 hover:border-pink-400 transition flex flex-col items-center text-center">
+                        <div class="text-3xl mb-3">📸</div>
+                        <h3 class="font-cyber text-base text-pink-300">Instagram</h3>
+                        <p class="text-xs text-gray-300 mt-1">@mortaltechschool</p>
+                    </a>
+                </div>
+                <div class="text-center mt-8">
+                    <a href="https://community.mortaltechschool.in/" target="_blank" rel="noopener noreferrer" class="cta-glow inline-flex items-center gap-2 px-8 py-3.5 bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-bold rounded-full text-sm">
+                        Enter Community Hub &rarr;
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SOCIALS SECTION ================= -->
+        <section id="socials" class="py-20 px-4 sm:px-6 max-w-7xl mx-auto reveal">
+            <div class="text-center mb-12">
+                <p class="text-cyan-300 uppercase tracking-[0.3em] text-xs mb-2">Connect Directly</p>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-cyber section-title text-white">Official Social & Video Channels</h2>
+                <p class="text-sm text-gray-400 mt-2 max-w-xl mx-auto">Follow our official channels for tutorials, behind-the-scenes insights, security tips, and announcements.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <a href="https://www.youtube.com/@mortaltechschool" target="_blank" rel="noopener noreferrer" class="cta-glow glass p-6 rounded-3xl border border-red-500/50 flex items-center gap-5">
+                    <div class="text-3xl p-3 glass rounded-2xl text-red-400">📺</div>
+                    <div>
+                        <span class="text-[10px] uppercase tracking-[0.25em] text-red-300">Video Tutorials</span>
+                        <h3 class="font-cyber text-base sm:text-lg text-white mt-1">YouTube</h3>
+                        <p class="text-xs text-red-200/80 mt-1">@mortaltechschool</p>
+                    </div>
+                </a>
+                <a href="https://www.instagram.com/mortaltechschool/" target="_blank" rel="noopener noreferrer" class="cta-glow glass p-6 rounded-3xl border border-cyan-500/50 flex items-center gap-5">
+                    <div class="text-3xl p-3 glass rounded-2xl text-cyan-400">🏫</div>
+                    <div>
+                        <span class="text-[10px] uppercase tracking-[0.25em] text-cyan-300">Official School</span>
+                        <h3 class="font-cyber text-base sm:text-lg text-white mt-1">Mortal Tech School</h3>
+                        <p class="text-xs text-cyan-200/80 mt-1">@mortaltechschool</p>
+                    </div>
+                </a>
+                <a href="https://www.instagram.com/myself_immortal/" target="_blank" rel="noopener noreferrer" class="cta-glow glass p-6 rounded-3xl border border-pink-500/50 flex items-center gap-5">
+                    <div class="text-3xl p-3 glass rounded-2xl text-pink-400">👑</div>
+                    <div>
+                        <span class="text-[10px] uppercase tracking-[0.25em] text-pink-300">Founder</span>
+                        <h3 class="font-cyber text-base sm:text-lg text-white mt-1">Myself Immortal</h3>
+                        <p class="text-xs text-pink-200/80 mt-1">@myself_immortal</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section id="stats" class="py-20 px-4 sm:px-6 max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <p class="text-cyan-300 uppercase tracking-[0.3em] text-xs mb-2">Trust & Stats</p>
+                <h2 class="text-2xl sm:text-3xl font-cyber section-title text-white">Growth in numbers</h2>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass p-5 text-center"><p class="text-3xl sm:text-4xl font-cyber text-cyan-400 counter" data-target="1200">0</p><p class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-gray-300 mt-2">Students</p></div>
+                <div class="glass p-5 text-center"><p class="text-3xl sm:text-4xl font-cyber text-purple-400 counter" data-target="4">0</p><p class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-gray-300 mt-2">Master Courses</p></div>
+                <div class="glass p-5 text-center"><p class="text-3xl sm:text-4xl font-cyber text-green-400 counter" data-target="1500">0</p><p class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-gray-300 mt-2">Indexed Tools</p></div>
+                <div class="glass p-5 text-center"><p class="text-3xl sm:text-4xl font-cyber text-yellow-400 counter" data-target="9000">0</p><p class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-gray-300 mt-2">Community</p></div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section id="faq" class="py-20 px-4 sm:px-6 max-w-4xl mx-auto">
+            <div class="text-center mb-12">
+                <p class="text-cyan-300 uppercase tracking-[0.3em] text-xs mb-2">FAQ</p>
+                <h2 class="text-2xl sm:text-3xl font-cyber section-title text-white">Questions, answered clearly</h2>
+            </div>
+            <div class="space-y-4">
+                <details class="glass p-4 sm:p-5 rounded-2xl" open>
+                    <summary class="cursor-pointer text-white font-bold text-sm sm:text-base flex items-center justify-between">
+                        <span>Is Mortal Tech School beginner friendly?</span>
+                        <span class="text-cyan-400">+</span>
+                    </summary>
+                    <p class="text-xs sm:text-sm text-gray-400 mt-3 pt-3 border-t border-white/10">Yes, courses are designed starting from absolute beginner foundations to high-intermediate and advanced exploitation workflows.</p>
+                </details>
+                <details class="glass p-4 sm:p-5 rounded-2xl">
+                    <summary class="cursor-pointer text-white font-bold text-sm sm:text-base flex items-center justify-between">
+                        <span>Do I need programming experience?</span>
+                        <span class="text-cyan-400">+</span>
+                    </summary>
+                    <p class="text-xs sm:text-sm text-gray-400 mt-3 pt-3 border-t border-white/10">No, beginners can start immediately without prior coding knowledge. All lab setups, commands, and tools are guided step-by-step.</p>
+                </details>
+                <details class="glass p-4 sm:p-5 rounded-2xl">
+                    <summary class="cursor-pointer text-white font-bold text-sm sm:text-base flex items-center justify-between">
+                        <span>Do I get certificates?</span>
+                        <span class="text-cyan-400">+</span>
+                    </summary>
+                    <p class="text-xs sm:text-sm text-gray-400 mt-3 pt-3 border-t border-white/10">Yes, verifiable certificates of completion are provided after finishing course tracks.</p>
+                </details>
+                <details class="glass p-4 sm:p-5 rounded-2xl">
+                    <summary class="cursor-pointer text-white font-bold text-sm sm:text-base flex items-center justify-between">
+                        <span>Can I get a refund?</span>
+                        <span class="text-cyan-400">+</span>
+                    </summary>
+                    <p class="text-xs sm:text-sm text-gray-400 mt-3 pt-3 border-t border-white/10">Courses, vaults, and digital products are non-refundable after purchase because they provide instant access to digital content and resources.</p>
+                </details>
+            </div>
+        </section>
+
+        <!-- Privacy & Refund Policies -->
+        <section id="privacy" class="py-16 px-4 sm:px-6 max-w-4xl mx-auto">
+            <div class="glass p-6 sm:p-8 rounded-3xl">
+                <p class="text-cyan-300 uppercase tracking-[0.25em] text-xs mb-2">Privacy Policy</p>
+                <h2 class="text-xl sm:text-2xl font-cyber section-title text-white mb-3">Your information is protected</h2>
+                <ul class="text-xs sm:text-sm text-gray-400 space-y-1.5">
+                    <li>• User information protection</li>
+                    <li>• Secure payment handling via Razorpay, Cosmofeed & Stripe</li>
+                    <li>• No selling of personal data</li>
+                    <li>• Responsible data usage</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="refund" class="py-16 px-4 sm:px-6 max-w-4xl mx-auto">
+            <div class="glass p-6 sm:p-8 rounded-3xl">
+                <p class="text-cyan-300 uppercase tracking-[0.25em] text-xs mb-2">Refund Policy</p>
+                <h2 class="text-xl sm:text-2xl font-cyber section-title text-white mb-3">Digital Product Refund Policy</h2>
+                <p class="text-xs sm:text-sm text-gray-400">Due to the digital nature of our courses, resources, tool dashboards, and instant-access materials, all purchases are final and non-refundable once access has been provided.</p>
+            </div>
+        </section>
+
+        <footer class="border-t border-white/10 py-10 px-4 sm:px-6 mt-12">
+            <div class="max-w-7xl mx-auto grid sm:grid-cols-2 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="font-cyber text-lg text-white mb-3">Mortal Tech School</div>
+                    <p class="text-xs sm:text-sm text-gray-400">Cybersecurity School learning platform built for future defenders and AI-first innovation leaders.</p>
+                    <p class="mt-4 text-xs text-cyan-300">Contact: <a href="mailto:mortaltechschool@gmail.com" class="hover:underline">mortaltechschool@gmail.com</a></p>
+                </div>
+                <div>
+                    <p class="text-cyan-300 uppercase tracking-[0.25em] text-xs mb-3">Quick Links</p>
+                    <div class="space-y-2 text-xs sm:text-sm text-gray-300">
+                        <a href="#course-bootcamp" class="course-route-btn block hover:text-cyan-400" data-target="bootcamp">Bootcamp</a>
+                        <a href="#course-osint" class="course-route-btn block hover:text-cyan-400" data-target="osint">Digital Detective OSINT</a>
+                        <a href="#vault-osint900" class="course-route-btn block hover:text-cyan-400" data-target="osint900">OSINT Vault 900+</a>
+                        <a href="#privacy" class="block hover:text-cyan-400">Privacy Policy</a>
+                        <a href="#refund" class="block hover:text-cyan-400">Refund Policy</a>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-cyan-300 uppercase tracking-[0.25em] text-xs mb-3">Social & Video</p>
+                    <div class="space-y-2 text-xs sm:text-sm text-gray-300">
+                        <a href="https://www.youtube.com/@mortaltechschool" target="_blank" rel="noopener noreferrer" class="block hover:text-red-400">YouTube Channel</a>
+                        <a href="https://www.instagram.com/mortaltechschool/" target="_blank" rel="noopener noreferrer" class="block hover:text-cyan-400">@mortaltechschool</a>
+                        <a href="https://www.instagram.com/myself_immortal/" target="_blank" rel="noopener noreferrer" class="block hover:text-pink-400">@myself_immortal (Founder)</a>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-cyan-300 uppercase tracking-[0.25em] text-xs mb-3">Community Hub</p>
+                    <div class="space-y-2 text-xs sm:text-sm text-gray-300">
+                        <a href="https://community.mortaltechschool.in/" target="_blank" rel="noopener noreferrer" class="block hover:text-cyan-400 font-bold">🌐 community.mortaltechschool.in</a>
+                        <p class="text-[11px] text-gray-500">Direct membership, resources & announcements.</p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ================= DYNAMIC UDEMY-STYLE COURSE & VAULT DETAILS VIEW ================= -->
+    <div id="course-details-view" class="hidden course-detail-shell pt-24 pb-20 px-4 sm:px-6 max-w-7xl mx-auto" aria-live="polite">
+        <div class="sticky top-16 z-30 -mx-4 mb-8 border-b border-cyan-500/20 bg-black/85 px-4 py-3 backdrop-blur-lg sm:-mx-6 sm:px-6 flex items-center justify-between">
+            <button id="backToAcademy" type="button" class="inline-flex items-center gap-2 text-sm font-bold text-cyan-300 transition hover:text-white">&larr; Back to Academy</button>
+            <span id="detailTopTitle" class="text-xs text-gray-400 uppercase tracking-widest hidden sm:inline"></span>
+        </div>
+
+        <div class="course-detail-grid">
+            <!-- Left Column: Syllabus, Features, Recommendations and Details -->
+            <div>
+                <nav class="mb-5 text-xs text-gray-500" aria-label="Breadcrumb">
+                    <a href="#home" class="hover:text-cyan-300">Home</a>
+                    <span class="mx-2">&gt;</span>
+                    <a href="#courses" class="hover:text-cyan-300">Catalog</a>
+                    <span class="mx-2">&gt;</span>
+                    <span id="breadcrumbCourseTitle" class="text-cyan-300"></span>
+                </nav>
+
+                <section class="detail-hero glass neon-border mb-6 p-6 sm:p-10">
+                    <div id="detailBadgeContainer" class="mb-4"></div>
+                    <h1 id="detailCourseTitle" class="mb-4 font-cyber text-2xl leading-tight text-white sm:text-4xl font-bold"></h1>
+                    <p id="detailDescription" class="mb-5 text-sm leading-7 text-gray-300 sm:text-base"></p>
+                    <div id="detailDisclaimer" class="hidden mb-5 p-4 rounded-xl border border-yellow-500/30 bg-yellow-500/10 text-xs text-yellow-300 leading-relaxed"></div>
+                    <p id="detailTagline" class="mb-6 font-cyber text-sm text-cyan-300 sm:text-base font-semibold"></p>
+                    
+                    <div class="flex flex-wrap gap-2 text-xs">
+                        <span class="badge-pill rounded-full px-3 py-1.5 font-bold text-cyan-300">★★★★★ 4.9 (1,400+ ratings)</span>
+                        <span id="detailLessonsPill" class="badge-pill rounded-full px-3 py-1.5"></span>
+                        <span class="badge-pill rounded-full px-3 py-1.5">Instant Digital Access</span>
+                        <span class="badge-pill rounded-full px-3 py-1.5">One-Click Browser Ready</span>
+                    </div>
+                </section>
+
+                <section class="glass mb-6 p-6 sm:p-8">
+                    <h2 id="detailLearningTitle" class="mb-5 font-cyber text-xl text-white">What You'll Learn &amp; Explore</h2>
+                    <div id="detailLearningGrid" class="grid gap-3 text-sm text-gray-300 sm:grid-cols-2"></div>
+                </section>
+
+                <section id="detailPrerequisitesSection" class="glass mb-6 p-6 sm:p-8 hidden">
+                    <h2 class="mb-5 font-cyber text-xl text-white">Prerequisites &amp; Requirements</h2>
+                    <div id="detailPrerequisitesList" class="space-y-2 text-sm text-gray-300"></div>
+                </section>
+
+                <!-- Interactive Course / Tool Breakdown Accordion -->
+                <section class="glass mb-6 p-6 sm:p-8">
+                    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+                        <div>
+                            <h2 id="curriculumHeaderTitle" class="font-cyber text-xl text-white">Content Breakdown</h2>
+                            <p id="curriculumSummary" class="mt-1 text-xs text-gray-500"></p>
+                        </div>
+                        <button id="toggleCurriculum" type="button" class="text-xs text-cyan-300 hover:text-white font-bold uppercase tracking-wider">Expand All</button>
+                    </div>
+                    <div id="detailCurriculumAccordion" class="space-y-3"></div>
+                </section>
+
+                <!-- Testimonials Section -->
+                <section id="detailTestimonialsSection" class="glass mb-6 p-6 sm:p-8 hidden">
+                    <h2 class="mb-5 font-cyber text-xl text-white">Student Testimonials</h2>
+                    <div id="detailTestimonialsGrid" class="grid sm:grid-cols-2 gap-4"></div>
+                </section>
+
+                <!-- Cross-Selling Recommendations Inside Details View -->
+                <section class="glass mb-6 p-6 sm:p-8">
+                    <div class="mb-5">
+                        <span class="text-xs text-cyan-300 uppercase tracking-widest font-mono">Expand Your Arsenal</span>
+                        <h2 class="font-cyber text-xl text-white mt-1">Recommended Courses &amp; Resource Vaults</h2>
+                        <p class="text-xs text-gray-400 mt-1">Students who purchased this also explore these intelligence hubs.</p>
+                    </div>
+                    <div id="detailRecommendationsGrid" class="grid sm:grid-cols-3 gap-4"></div>
+                </section>
+
+                <!-- Mentor Info Box -->
+                <section class="glass mb-6 p-6 sm:p-8">
+                    <h2 class="mb-3 font-cyber text-xl text-white">Created by Mortal Tech School</h2>
+                    <p class="mb-1 text-base font-bold text-cyan-300 font-cyber">Mortal Tech School</p>
+                    <p class="mb-3 text-xs uppercase tracking-widest text-emerald-400 font-bold">Build Skills. Break Limits.</p>
+                    <p class="text-sm leading-6 text-gray-400">Mortal Tech School helps you explore the world of cybersecurity, ethical hacking, OSINT, and digital intelligence. Learn practical skills, understand cyber threats, and prepare for the future of technology.</p>
+                    <p class="mt-4 text-xs text-gray-400">For any purchase issues or support: <a class="text-cyan-300 hover:underline font-bold" href="mailto:mortaltechschool@gmail.com">mortaltechschool@gmail.com</a></p>
+                </section>
+
+                <!-- Down-Header & Footer for Course View Page -->
+                <footer class="border-t border-white/10 pt-8 pb-4 text-xs text-gray-400">
+                    <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <div class="flex flex-wrap gap-4 text-cyan-300">
+                            <a href="https://community.mortaltechschool.in/" target="_blank" rel="noopener noreferrer" class="hover:underline">🌐 Community Portal</a>
+                            <a href="https://www.youtube.com/@mortaltechschool" target="_blank" rel="noopener noreferrer" class="hover:underline">📺 YouTube</a>
+                            <a href="https://www.instagram.com/mortaltechschool/" target="_blank" rel="noopener noreferrer" class="hover:underline">📸 Instagram</a>
+                            <a href="mailto:mortaltechschool@gmail.com" class="hover:underline">✉️ mortaltechschool@gmail.com</a>
+                        </div>
+                        <p class="text-gray-500">&copy; Mortal Tech School</p>
+                    </div>
+                </footer>
+            </div>
+
+            <!-- Right Column: Sticky Checkout Card -->
+            <aside class="checkout-card glass neon-border overflow-hidden">
+                <div class="overflow-hidden border-b border-white/10 aspect-video relative group">
+                    <img id="detailCoverImage" src="" alt="Course Cover" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-center justify-center">
+                        <div class="h-14 w-14 rounded-full bg-cyan-400/90 text-xl text-black shadow-[0_0_25px_rgba(0,243,255,0.65)] flex items-center justify-center font-bold">▶</div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="mb-2 flex flex-wrap items-end gap-3">
+                        <span id="detailPrice" class="text-3xl font-cyber font-bold text-cyan-400"></span>
+                        <span id="detailStrike" class="text-sm text-gray-500 line-through"></span>
+                        <span id="detailDiscount" class="rounded bg-emerald-500/20 px-2 py-0.5 text-xs text-emerald-400 font-bold"></span>
+                    </div>
+                    <p id="detailCurrencyNote" class="mb-5 text-xs text-gray-400"></p>
+                    
+                    <!-- Dynamic Razorpay Payment Trigger Button -->
+                    <button id="detailCheckoutBtn" type="button" class="cta-glow inline-flex w-full justify-center rounded-full bg-cyan-400 py-4 font-bold text-black text-sm uppercase tracking-wider cursor-pointer">
+                        Get It Now
+                    </button>
+                    
+                    <ul class="mt-6 space-y-3 text-sm text-gray-300">
+                        <li id="detailLessonsCountCheck" class="detail-check"></li>
+                        <li class="detail-check">Full Lifetime Access</li>
+                        <li class="detail-check">Instant Delivery to Email & Account</li>
+                        <li class="detail-check">Direct Support: mortaltechschool@gmail.com</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: INSTANT CAREER QUIZ ================= -->
+    <div id="quizModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="glass border border-cyan-500/50 rounded-2xl max-w-lg w-full p-6 relative">
+            <button onclick="closeQuizModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-xl">✕</button>
+            <div id="quizContent">
+                <span class="text-[10px] text-cyan-300 uppercase tracking-widest font-mono">Instant Skill Matcher</span>
+                <h3 class="font-cyber text-xl text-white mt-1 mb-4" id="quizQuestion">Select Your Primary Career Goal:</h3>
+                <div id="quizOptions" class="space-y-3 mb-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= SCRIPT LOGIC, RAZORPAY INTEGRATION & DYNAMIC PPP PRICING ================= -->
+    <script>
+        // 1. Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const closeMenuBtn = document.getElementById('closeMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+        function toggleMobileMenu() {
+            const isOpen = mobileMenu.style.transform === 'translateX(0px)';
+            mobileMenu.style.transform = isOpen ? 'translateX(100%)' : 'translateX(0px)';
+        }
+
+        mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+        closeMenuBtn.addEventListener('click', toggleMobileMenu);
+        mobileNavLinks.forEach(link => link.addEventListener('click', () => {
+            mobileMenu.style.transform = 'translateX(100%)';
+        }));
+
+        // 2. Matrix Rain Background Generator
+        const matrixRain = document.getElementById('matrixRain');
+        const symbols = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン<>/\\|[]{}#*+@';
+        const rainCount = window.innerWidth < 768 ? 18 : 36;
+
+        for (let i = 0; i < rainCount; i++) {
+            const char = document.createElement('span');
+            char.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+            char.style.left = Math.random() * 100 + 'vw';
+            char.style.animationDuration = (Math.random() * 4 + 4) + 's';
+            char.style.animationDelay = Math.random() * -10 + 's';
+            char.style.opacity = (Math.random() * 0.3 + 0.2).toFixed(2);
+            matrixRain.appendChild(char);
+        }
+
+        // 3. Scroll Reveal Animation Observer
+        const revealItems = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('show');
+                }
+            });
+        }, { threshold: 0.1 });
+        revealItems.forEach(item => revealObserver.observe(item));
+
+        // 4. Animated Numerical Counters
+        const counters = document.querySelectorAll('.counter');
+        const animateCounter = (counter) => {
+            const target = Number(counter.dataset.target);
+            const duration = 1400;
+            const start = performance.now();
+
+            const tick = (now) => {
+                const progress = Math.min((now - start) / duration, 1);
+                const value = Math.floor(progress * target);
+                counter.textContent = value.toLocaleString();
+                if (progress < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+        };
+
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounter(entry.target);
+                    counterObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+        counters.forEach(counter => counterObserver.observe(counter));
+
+        // 5. Initial Loading Screen Animation
+        const progress = document.getElementById('progress');
+        let width = 0;
+        const loader = document.getElementById('loader');
+        const interval = setInterval(() => {
+            width += Math.random() * 15 + 5;
+            progress.style.width = Math.min(width, 100) + '%';
+            if(width >= 100) {
+                clearInterval(interval);
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.display = 'none', 400);
+            }
+        }, 45);
+
+        // Helper function to strip redundant numbering
+        function cleanLessonTitle(title) {
+            return title.replace(/^(\d+[\.\)]\s*|Lesson\s*\d+[\:\-\s]*)/i, '').trim();
+        }
+
+        // ================= DYNAMIC MULTI-TIER PPP COUNTRY PRICING STATE =================
+        const userLocationState = {
+            countryCode: 'IN',
+            countryName: 'India',
+            tier: 'domestic', // 'domestic' | 'high_income' | 'low_income'
+            currency: 'INR',
+            symbol: '₹'
+        };
+
+        const highIncomeCountryCodes = [
+            'US','CA','GB','AU','NZ','DE','FR','IT','ES','NL','BE','CH','AT','SE','NO','DK','FI','IE','LU','SG','JP','KR','AE','QA','SA','KW','IL'
+        ];
+
+        // 6. Complete Dynamic Multi-Course & Tool Vault Database
+        const itemsDatabase = {
+            bootcamp: {
+                id: 'bootcamp',
+                title: 'Unethical/Ethical Hacking, Cybersecurity & Digital Forensics Bootcamp',
+                shortTitle: 'Flagship Cyber Bootcamp',
+                coverImg: 'https://media-cdn.cosmofeed.com/chat/Create-a-premium-minimalist-course-cover-image-for--Ethical---Unethical-Hacking--Cybersecurity---Digital-Forensics-Bootcamp-2026-23-08-07-04-38.png',
+                badgeText: 'Bestseller Bootcamp',
+                totalLessons: 199,
+                description: 'Master the world of cybersecurity from zero to advanced with a practical, hands-on bootcamp covering ethical and adversarial hacking concepts, cybersecurity, digital forensics, OSINT, networking, penetration testing, vulnerability assessment, reconnaissance, security tools, investigation techniques, and much more.',
+                tagline: '🔐 Learn. Investigate. Attack. Defend.',
+                prices: {
+                    domestic: { price: 449, strike: 6999, discount: '93% OFF', currency: 'INR', symbol: '₹' },
+                    high_income: { price: 19.99, strike: 89.99, discount: '78% OFF', currency: 'USD', symbol: '$' },
+                    high_income_eur: { price: 18.99, strike: 85.99, discount: '78% OFF', currency: 'EUR', symbol: '€' },
+                    high_income_gbp: { price: 16.99, strike: 75.99, discount: '78% OFF', currency: 'GBP', symbol: '£' },
+                    low_income: { price: 7.99, strike: 29.99, discount: '73% OFF', currency: 'USD', symbol: '$' }
+                },
+                domesticUrl: 'https://superprofile.bio/course/Bootcamp',
+                internationalUrl: 'https://buy.stripe.com/YOUR_INTERNATIONAL_BOOTCAMP_LINK',
+                learningPoints: [
+                    'Beginner to Advanced Learning: Start from the basics and progress step by step.',
+                    'Practical Skills: Learn through real-world tools, techniques, and hands-on concepts.',
+                    'Industry-Focused Knowledge: Explore cybersecurity, hacking, OSINT, and digital forensics.',
+                    'Learn at Your Own Pace: Access the course and learn whenever convenient.',
+                    'Build Your Career: Develop valuable skills for cybersecurity, investigation, and tech careers.',
+                    'Hands-On Learning: Understand concepts through practical tools, demonstrations, and real-world scenarios.'
+                ],
+                modules: [
+                    { title: 'Module 1: Introduction & Cybersecurity Fundamentals', count: 35, lessons: `The Truth About Living in a Technology-Based World|Why the World Needs You to Learn Cybersecurity|Why Cybersecurity Matters | Protect Your Digital World|What is Cybersecurity? | Complete Beginner Friendly Explanation|Cyber Security vs Information Security: What's the Difference?|Cybersecurity Domains Explained: Which One Is Right for You?|What Does a Cybersecurity Expert Actually Do? (Beginner Guide)|Why Cybersecurity Professionals Are Essential for Every Company|Top Cybersecurity Organizations You Should Know About|Cyber Security Stats That Will Shock You!|Computer Security Explained Simply|History of Cybercrime | From Early Hacking to Modern Cyber Attacks|The Fascinating History of Cybersecurity: From Viruses to AI Threats|The Rise of Cybercrime | The Digital Threat Growing Every Day|What Motivates People to Commit Cybercrime? | Inside the Hacker Mindset|What Is Hacking? White Hat vs Black Hat vs Grey Hat Hackers|Who Is an Ethical Hacker? The Real Heroes of Cybersecurity|Top Skills Every Ethical Hacker Must Learn|50 Cybersecurity Terms Every Beginner Must Know|Cybersecurity Threats & Types of Attacks Explained|Types of Cyber Attacks Explained | Know How Hackers Target Systems|These 8 Cyber Attacks Fool Millions Every Year|Identity Theft Explained: How to Protect Yourself Online|Tackling Cybercrime | How We Fight Digital Threats|Stop Hackers in Their Tracks: The Ultimate Cyber Defense Guide!|Networking Full Walkthrough|Basics of Network Terminology | Learn Networking Fundamentals Easily|Types of Network Attacks Explained | Complete Cyber Security Guide|Public WiFi Dangers Explained: Why Free Internet Isn't Really Free|VPN Explained in 3 Minutes: How It Protects Your Privacy|VPN & DNS Basics Everyone Should Know|What Is a Firewall? Your First Line of Defense Against Hackers!|Network Security Control Explained | Firewalls, IDS, Access Control & More|MITRE ATT&CK Framework Explained Like You're a Beginner|MITRE Shield Explained: Active Defense Made Easy`.split('|') },
+                    { title: 'Module 2: Lab Virtualization & Target Setup', count: 13, lessons: `Virtual Machines Explained: Why Every Hacker Uses Them|How to Download & Install VirtualBox|How to Install VirtualBox on Windows (Easy Step-by-Step Guide)|How to Install Kali Linux on VirtualBox (Complete Guide)|Kali Linux Beginner Setup Guide + Essential Commands|Navigating Through the Linux System|Kali Linux for Absolute Beginners (Essential Terminal Commands)|Level Up Your Terminal Skills: Advanced Kali Linux Commands|Download and Install Metasploitable|Vulnerability Scanning | Configuring the Metasploitable|Setting Up a Vulnerable Target Machine for Practice (Metasploitable Guide)|How to Install OWASP BWA on VirtualBox (Step by Step)|Build Your Own Hacker Playground: Installing DVWA on Kali Linux!`.split('|') },
+                    { title: 'Module 3: Cryptography, Malware & Steganography', count: 31, lessons: `Applied Cryptography, PKI, Malware Theory & Steganography|What is Cryptography? Explained Simply|How the Internet Keeps Your Secrets Safe: Cryptography 101|Cryptography Explained with Real Examples and Live Demo|Secret Codes of the Web: How Modern Ciphers Actually Work|Symmetric Encryption Explained: The Fastest Way to Hide Data|AES, DES & More: Real-World Examples of Symmetric Encryption|What is Asymmetric Encryption|The Genius Math That Secures the Entire Internet (Asymmetric Crypto)|Working of Asymmetric Algorithm|This Algorithm Protects Your Chats and Banking|How Two Strangers Can Share a Secret Code (Diffie-Hellman Explained)|What is Secure Sockets Layer Protocol|Who Actually Controls the Internet's Trust? (Certificate Authorities)|How Websites Hide Your Passwords (Even From Themselves!) | What is Hashing|Digital Signatures vs. Written Signatures: What's the Difference?|How the Internet Proves You Are YOU: Digital Signatures Explained|How Long Does It Take to Crack Your Password? (Brute Force Explained)|What is Malware? The Ultimate Beginner's Guide to Cyber Threats!|How Computer Viruses ACTUALLY Work (It's Not Like the Movies)|From Boot Sectors to Macros: The Different Types of Computer Viruses|The Digital Trojan Horse: How Hackers Sneak Into Your PC|Remote Access & Spyware: The Many Faces of Trojan Malware|Keyloggers Explained: How Hackers Steal Passwords Secretly|Zombie Computers: What is a Botnet and Are You Part of One?|DDoS Attacks Explained: How Hackers Crash Websites|How Hackers Crash Massive Websites! (DoS Attacks Explained)|Ransomware Explained: How Hackers Lock Your Files for Money|The Free Online Tools That Check for File Hacking & Malware|Hide Secret Data 010101 or Files Inside a Picture|How to Hide Secret Files Inside Images`.split('|') },
+                    { title: 'Module 4: Digital Investigation & OSINT', count: 31, lessons: `What Is Information Gathering | Types of Information Gathering|What Is OSINT? The Secret Skill Used by Investigators & Hackers|OSINT Course Introduction: Start Your Intelligence Gathering Journey|Introduction to Sock Puppets for OSINT Investigations|Creating Sock Puppets for OSINT Investigations Explained|How to Access the Dark Web Safely Using Tor Browser|Dark Web Search Techniques Explained for Beginners|Search Engine Operators Every OSINT Researcher Must Know|Google Dorking Explained: The Hidden Side of Google Search|400+ OSINT Tools Hidden in ONE Site|OSINT Framework Explained|Find Public Information Like an Ethical Hacker|Username OSINT: Track Online Accounts Easily|Find Every Social Media Account with Just ONE Command!|SOCIAL MEDIA OSINT: Private Accounts|Instagram OSINT|Twitter OSINT: Find Hidden Information Like a Pro|Tinder OSINT: Find Info & Social Profiles Fast!|How to Discover Email Addresses Using OSINT (Part 1)|How to Discover Email Addresses Using OSINT (Part 2)|Find Any Company’s Emails Like a Pro: theHarvester & Hunter.io|Sublist3r Discover Subdomains Quickly|Website OSINT: How to Gather Information From Any Website Part 1|How Anyone Can Find Your IP Address! | Track Hackers & Locate Them|Art of Finding Any Picture's Location|Find the Exact Location of Any Photo + View Metadata|Spot Locations with Satellites: Satellite OSINT|This Tool Can Map People, Websites & Connections | Maltego|Information Gathering Using Maltego (Part 1)|Information Gathering Using Maltego (Part 2)|How to Take Effective OSINT Notes Like a Professional`.split('|') },
+                    { title: 'Module 5: Network & Vulnerability Scanning', count: 21, lessons: `Top Ethical Hacking Techniques Used by Security Experts|Top Ethical Hacking Tools Every Beginner Should Know|Ethical Hacking Process Explained Step by Step|5 Stages of a Penetration Testing|Security Testing Explained|What Is a Vulnerability Assessment? Complete Beginner Guide|Why Vulnerability Assessments Are Critical for Cybersecurity|10 Steps of Vulnerability Assessment Explained Simply|Phases of Vulnerability Assessment|Should Every Security Vulnerability Be Fixed? The Answer May Surprise You|See Who’s Connected to Your Network | Netdiscover|Discover Connected Devices with Netdiscover|Basic Overview of Network Scanning|Network Scanning Concepts Explained|Using Nmap for Network Scanning|This Tool Reveals Open Ports & Services | Zenmap|Using Nmap for Enumeration|Using SuperScan for Enumeration|Enumeration Using Hyena|How Professionals Scan for Network Weaknesses (Nessus Tutorial)|Infection Monkey Explained | Breach and Attack Simulation`.split('|') },
+                    { title: 'Module 6: Web Application & OWASP Top 10', count: 24, lessons: `The Biggest Security Flaws on the Internet Right Now (OWASP Top 10 Part 1)|Fixing the Web: Understanding the OWASP Top 10 Risks (Part 2)|The Ultimate Hacker Tool: Setting Up Burp Suite for Beginners!|Hack Websites LEGALLY!|WordPress Vulnerabilities | WPScan|RED HAWK | 14 in one Information Gathering & Vulnerability Scanning Tool|This Tool Reveals Hidden Website Information | RED HAWK|How Hackers Guess Passwords Automatically (BurpSuite Intruder Tutorial)|Cross-Site Scripting (XSS) Explained for Absolute Beginners!|How One Malicious Link Can Ruin Your Day (XSS Attacks Explained)|Website Hacking Explained Simply | Cross Site Scripting (XSS)|Ethical Hacking Lab: Basic Exploitation of XSS Vulnerabilities|Stealing Session Cookies: Intermediate XSS Exploitation|Bypassing Modern WAFs: Advanced XSS Exploitation Tricks|How Hackers Break Into Databases: SQL Injection (SQLi) Explained!|SQL Injection Explained: The Website Hack That Still Works|Error-Based, Blind, & Union: The Different Types of SQL Injection|Hands-on Hacking: How to Perform Manual SQL Injection Step-by-Step|Master SQL Injection: Hacking Websites (1 Hour Full Walkthrough)|Taking Control: How Basic Command Execution Vulnerabilities Work|Bypassing Filters: Intermediate Command Execution Hacks|Why Uploading a Simple Image Can Destroy a Server (File Upload Hacks)|Outsmarting the Server: Advanced File Upload Exploits|How Hackers Force You to Click: CSRF Attacks Explained Simply!`.split('|') },
+                    { title: 'Module 7: Social, Client & Cloud Exploitation', count: 10, lessons: `Social Engineering Explained: How Hackers Manipulate People|The Art of the Con: How Hackers Manipulate Human Psychology|Advanced Trickery: How Cyber Criminals Bypass Firewalls Using People|Phishing Explained: The Online Scam That Tricks Millions|Phishing Attack Demo: See How Hackers Trick Victims Online|How Websites Are Copied for Phishing Attacks | HTTrack Demo|The Dangerous Tool Hackers Use to Control Your Browser (BeEF Project)|Watch a Hacker Steal Passwords in Real-Time! (BeEF Project Demo)|MetaSploit Attack Explained | Learn Ethical Hacking & Exploitation|Ethical Hacking in Cloud (2.5 Hour Full Walkthrough)`.split('|') },
+                    { title: 'Module 8: Android Pentesting Specialization', count: 28, lessons: `Android Pentesting Roadmap Explained with Mind Map|Android Pentesting Mind Map: Everything You Need to Learn|Android Architecture Explained: The Complete Stack for Beginners|Android Components Explained|Android File System Explained: Where Apps Store Data|Android Data Storage Options Explained|APK Contents Explained: What's Inside an Android App?|How to Extract APK Files from Android Apps|Android App Signing & Verification Explained|OWASP Mobile Top Risks Explained for Beginners|Android Platform Tools Explained: Everything You Need to Start|ADB Explained: Android Debug Bridge for Beginners|How to Set Up Genymotion Android Emulator for Pentesting|How to Set Up Mobexler for Android Security Testing|Android Static Analysis Explained in 90 Seconds|Android Static Analysis Using MobSF | Complete Beginner Guide|Android Static Analysis Using BeVigil: Find Security Risks Fast|Automating Android Vulnerability Detection with Nuclei|Decompile Android Apps Using JADX GUI | Beginner Guide|Android Insecure Logging: How Logcat Can Leak Sensitive Data|Android Shared Preferences Vulnerability Explained|Android Pentesting with Drozer: Beginner Guide to Security Testing|How to Connect Burp Suite with Android Devices|Android SSL Pinning Bypass Explained Using APK-MITM|How to Set Up Frida & Objection for Android Pentesting|Android Root Detection Bypass Using Magisk Explained|Android Root Detection Bypass Using Frida Explained|Android SSL Pinning Bypass Using Objection`.split('|') },
+                    { title: 'Module 9: Professional Bug Bounty', count: 6, lessons: `What Are Bug Bounty Programs? Get Paid to Find Bugs|Bug Bounty Explained in 3 Minutes|Bug Bounty Beginner Guide: Essential Terms You Must Know|Best Bug Bounty Platforms for Beginners in 2026|Android Pentesting Checklist: Complete Beginner Guide|My Android Bug Bounty Journey: Lessons, Mistakes & Tips`.split('|') }
+                ]
+            },
+            osint: {
+                id: 'osint',
+                title: 'Digital Detective: Master OSINT & Real-World Investigations',
+                shortTitle: 'Digital Detective OSINT',
+                coverImg: 'https://media-cdn.cosmofeed.com/chat/Your-paragraph-text--21--2026-22-04-04-45-45.png',
+                badgeText: 'Digital Intelligence',
+                totalLessons: 47,
+                description: 'Step into the world of digital intelligence and learn how information hidden in plain sight can uncover powerful insights. This course is designed to take you from the fundamentals of Open Source Intelligence (OSINT) to advanced real-world investigation techniques used by professionals.',
+                tagline: '🔎 Think like a Digital Detective and turn raw data into actionable intelligence.',
+                prices: {
+                    domestic: { price: 299, strike: 999, discount: '70% OFF', currency: 'INR', symbol: '₹' },
+                    high_income: { price: 15.99, strike: 49.99, discount: '68% OFF', currency: 'USD', symbol: '$' },
+                    high_income_eur: { price: 14.99, strike: 45.99, discount: '68% OFF', currency: 'EUR', symbol: '€' },
+                    high_income_gbp: { price: 12.99, strike: 39.99, discount: '68% OFF', currency: 'GBP', symbol: '£' },
+                    low_income: { price: 4.99, strike: 19.99, discount: '75% OFF', currency: 'USD', symbol: '$' }
+                },
+                domesticUrl: 'https://superprofile.bio/course/Digital_Detective',
+                learningPoints: [
+                    'Develop the mindset to analyze, connect, and interpret scattered online data like a professional investigator.',
+                    'Learn practical methods used to gather intelligence from publicly available sources.',
+                    'Discover how emails, usernames, and phone numbers reveal deeper connections across the internet.',
+                    'Analyze profiles, behavior patterns, and networks to extract meaningful insights.',
+                    'Learn fact-checking techniques to separate truth from fake or manipulated data.',
+                    'Get hands-on with essential OSINT tools and know exactly when and how to use them.'
+                ],
+                prerequisites: [
+                    'Curiosity and an investigative mindset.',
+                    'Computer or laptop with an internet connection.',
+                    'No prior coding or security background needed.'
+                ],
+                testimonials: [
+                    { name: 'Aarav Sharma', text: 'I had zero idea about OSINT before this, but now I can actually track and analyze digital footprints. The way concepts are explained is super practical.' },
+                    { name: 'Priya Mehta', text: 'This course completely changed how I look at social media. I never realized how much information is publicly available and how to use it correctly.' },
+                    { name: 'Rohan Verma', text: 'No fluff, straight to the point. The real-world investigation examples made it easy to understand and apply instantly.' },
+                    { name: 'Neha Kapoor', text: 'I joined out of curiosity, but ended up gaining a serious skill. The tools and techniques shared here are actually useful.' },
+                    { name: 'Kunal Singh', text: 'The best part is the mindset shift. You stop being a normal user and start thinking like an investigator.' },
+                    { name: 'Ananya Gupta', text: 'Everything is explained step by step, even for beginners. I was able to follow along without any technical background.' }
+                ],
+                modules: [
+                    { title: 'Module 1: Introduction', count: 3, lessons: ['Introduction', 'Important Disclaimer', 'What Is Information Gathering?'] },
+                    { title: 'Module 2: OSINT Overview', count: 1, lessons: ['What is OSINT'] },
+                    { title: 'Module 3: Note Keeping', count: 1, lessons: ['Taking Effective Notes'] },
+                    { title: 'Module 4: Sock Puppets', count: 3, lessons: ['Introduction to Sock Puppets', 'Creating Sock Puppets', 'Fake IDs & Profiles: How Fake People and IDs Are Built Online'] },
+                    { title: 'Module 5: Search Engine OSINT', count: 4, lessons: ['Search Engine Operators #1', 'Search Engine Operators #2', 'Search Engine Operators #3', 'Advanced Search Operators'] },
+                    { title: 'Module 6: Image OSINT', count: 7, lessons: ['Reverse Image Searching', 'Viewing EXIF Data', 'Find the Exact Location of Any Photo + View Metadata', 'Physical Location OSINT #1', 'Physical Location OSINT #2', 'Where in the World #1', 'Where in the World #2'] },
+                    { title: 'Module 7: Email OSINT', count: 3, lessons: ['Discovering Email Addresses #1', 'Discovering Email Addresses #2', 'Find Any Company’s Emails Like a Pro'] },
+                    { title: 'Module 8: Password OSINT', count: 3, lessons: ['Introduction', 'Hunting Breached Passwords Part 1', 'Hunting Breached Passwords Part 2'] },
+                    { title: 'Module 9: Username OSINT', count: 5, lessons: ['Username OSINT #1', 'Username OSINT #2', 'Art of Google Hacking', 'Discover subdomains quickly', 'Information Gathering'] },
+                    { title: 'Module 10: People OSINT', count: 5, lessons: ['Searching for People', 'Hunting Phone Numbers', 'Identify a location from a photo or video', 'Hacking with Google Dorking', 'Information Gathering'] },
+                    { title: 'Module 11: Social Media OSINT', count: 7, lessons: ['Twitter OSINT', 'Facebook OSINT', 'Instagram OSINT', 'Snapchat OSINT', 'Tinder/Bumble OSINT', 'Find Every Social Media Account with Just ONE Command!', 'Private Accounts'] },
+                    { title: 'Module 12: Website OSINT', count: 2, lessons: ['Website OSINT #1', 'Website OSINT #2'] },
+                    { title: 'Module 13: Satellite OSINT', count: 2, lessons: ['Spot Locations with Satellites', 'Art of Finding Any Picture\'s Location'] },
+                    { title: 'Module 14: Location Investigation', count: 1, lessons: ['Track Hackers & Locate Them'] }
+                ]
+            },
+            blackhat: {
+                id: 'blackhat',
+                title: 'Complete Black Hat (Unethical) Hacking Course',
+                shortTitle: 'Black Hat Hacking Course',
+                coverImg: 'https://media-cdn.cosmofeed.com/chat/ethical-hacking-and-cyber-security--2--2025-24-12-04-32-21.png',
+                badgeText: 'Advanced Simulations',
+                totalLessons: 42,
+                disclaimer: '⚠️ Disclaimer: This course is for educational purposes only. All techniques taught must be used legally and ethically. Course completion does not guarantee a job or hacking success. The certificate is a course completion certificate, not an industry certification.',
+                description: 'The Complete Ethical Hacking Course Zero to Hero is designed to take you from absolute beginner to confident ethical hacker. No prior experience is required. You will learn ethical hacking and penetration testing through hands-on practice using real tools and techniques.',
+                tagline: '⚡ Attack Surfaces, Wireless Exploits & Anonymity Mastery.',
+                prices: {
+                    domestic: { price: 299, strike: 1999, discount: '85% OFF', currency: 'INR', symbol: '₹' },
+                    high_income: { price: 15.99, strike: 49.99, discount: '68% OFF', currency: 'USD', symbol: '$' },
+                    high_income_eur: { price: 14.99, strike: 45.99, discount: '68% OFF', currency: 'EUR', symbol: '€' },
+                    high_income_gbp: { price: 12.99, strike: 39.99, discount: '68% OFF', currency: 'GBP', symbol: '£' },
+                    low_income: { price: 4.99, strike: 19.99, discount: '75% OFF', currency: 'USD', symbol: '$' }
+                },
+                domesticUrl: 'https://superprofile.bio/course/939ed89b-c5c8-4313-ad93-1b86c9e7b2cb',
+                learningPoints: [
+                    'Start from 0 up to a high-intermediate penetration testing level.',
+                    'Install a hacking lab & needed software across Windows & Linux.',
+                    'Hack & secure both WiFi & wired networks.',
+                    'Install & use Kali Linux - a penetration testing operating system.',
+                    'Crack WEP/WPA/WPA2 encryptions using a number of automated methods.',
+                    'Control Wi-Fi connections without knowing the target password.',
+                    'Master Metasploit, Beelogger keyloggers, and payload generation.',
+                    'Explore Shodan.io to scan connected IoT devices in the wild.',
+                    'Full guide on remaining anonymous using Anonsurf, Tor & ProxyChains.',
+                    'Freelance roadmap to make money online on Upwork & LinkedIn.'
+                ],
+                prerequisites: [
+                    'Basic IT & computer handling skills.',
+                    'No Linux, programming or hacking knowledge required.',
+                    'Computer with a minimum of 4GB RAM (Windows / Mac / Linux).',
+                    'For WiFi cracking (10 lectures): Wireless adapter supporting monitor mode.'
+                ],
+                modules: [
+                    { title: 'Module 1: Introduction', count: 2, lessons: ['Introduction', 'Why learn ethical hacking!'] },
+                    { title: 'Module 2: Basic Terms You Need to Know', count: 2, lessons: ['Basic terminology: White Hat, Black Hat & Grey Hat', 'Core Cyber Definitions & Security Terms'] },
+                    { title: 'Module 3: Hacking Environment', count: 4, lessons: ['Needed Software and Prerequisites', 'Installing VirtualBox on Windows 10', 'Kali Linux installation within a virtual environment', 'Install and configure Kali Linux'] },
+                    { title: 'Module 4: Linux Terminal', count: 1, lessons: ['Introduction to Kali Linux Terminal & Commands'] },
+                    { title: 'Module 5: Dark Web', count: 2, lessons: ['Learn to Install TOR on Kali Linux', 'Using Tor to Access The Hidden Wiki and Dark Web'] },
+                    { title: 'Module 6: Anonsurf', count: 1, lessons: ['Install Anonsurf and start using it!'] },
+                    { title: 'Module 7: Virtual Private Network', count: 1, lessons: ['Install and use VPN in Kali Linux'] },
+                    { title: 'Module 8: ProxyChains', count: 1, lessons: ['ProxyChains Configuration & Chaining'] },
+                    { title: 'Module 9: Macchanger', count: 2, lessons: ['Macchanger Setup', 'Change the Network Adapter MAC Address'] },
+                    { title: 'Module 10: Enable Monitor Mode', count: 3, lessons: ['Connecting a Wireless Network Adapter', 'Enable monitor Mode on your Network Adapter', 'How to enable Monitor Mode Manual Method'] },
+                    { title: 'Module 11: Footprinting', count: 2, lessons: ['Nmap Network Scanning Basics', 'Nmap Advanced Scanning & Scripts'] },
+                    { title: 'Module 12: Wifi Hacking', count: 5, lessons: ['WiFi Hacking Introduction', 'Attack WiFi with Fern Wifi Hacker', 'Word Lists - Bopscrk', 'Creating Wordlists - rockyou', 'Use Aircrack-ng for Cracking'] },
+                    { title: 'Module 13: Jam Wifi Signals', count: 1, lessons: ['DoS attack demonstration (Denial of Service attacks)'] },
+                    { title: 'Module 14: Increase your Anonymity', count: 1, lessons: ['Who Am I - Increase your Anonymity'] },
+                    { title: 'Module 15: RootKit', count: 1, lessons: ['RootKit - CHK ROOTKIT Checker'] },
+                    { title: 'Module 16: IOT', count: 1, lessons: ['What is Shodan.io and get connected to IoT'] },
+                    { title: 'Module 17: Beelogger & Attack on Win PC', count: 2, lessons: ['Keylogger - Use Beelogger and get Key Strokes', 'Key Logger - Beelogger Retried'] },
+                    { title: 'Module 18: Saint Spyware', count: 1, lessons: ['Saint Spyware Deployment & Analysis'] },
+                    { title: 'Module 19: Payload & Metasploit', count: 5, lessons: ['Metasploit Fundamentals', 'Use Metasploit Payload and Gain Access to Android devices', 'Use AndroRat and gain access to android device!', 'Access windows through curl', 'Msf Venom Gain Control'] },
+                    { title: 'Module 20: Pgp Encryption', count: 2, lessons: ['Encryption In Windows 10 PGP', 'Kali Linux - GNU Privacy Guard'] },
+                    { title: 'Module 21: Network Security', count: 1, lessons: ['Installing Wireshark and the Command Line Tool'] },
+                    { title: 'Module 22: How To Make Money', count: 1, lessons: ['Freelancing on UpWork & LinkedIn as a Security Expert'] }
+                ]
+            },
+            android: {
+                id: 'android',
+                title: 'Hack Android Apps Like a Pro: Complete Bug Bounty Course',
+                shortTitle: 'Android App Bug Bounty',
+                coverImg: 'https://media-cdn.cosmofeed.com/chat/ethical-hacking-and-cyber-security--1--2025-24-12-03-17-59.png',
+                badgeText: 'Bug Bounty Track',
+                totalLessons: 20,
+                description: 'In this course, you will learn how hackers break Android apps to uncover security flaws and claim bounties. No theory overload. No boring slides. You will reverse engineer APKs, abuse misconfigurations, and hunt vulnerabilities using Drozer, Dex2Jar, Jadx, ApkTool, and ADB.',
+                tagline: '📱 Reverse Engineering, Static/Dynamic Analysis & Mobile Exploits.',
+                prices: {
+                    domestic: { price: 299, strike: 1999, discount: '85% OFF', currency: 'INR', symbol: '₹' },
+                    high_income: { price: 15.99, strike: 49.99, discount: '68% OFF', currency: 'USD', symbol: '$' },
+                    high_income_eur: { price: 14.99, strike: 45.99, discount: '68% OFF', currency: 'EUR', symbol: '€' },
+                    high_income_gbp: { price: 12.99, strike: 39.99, discount: '68% OFF', currency: 'GBP', symbol: '£' },
+                    low_income: { price: 4.99, strike: 19.99, discount: '75% OFF', currency: 'USD', symbol: '$' }
+                },
+                domesticUrl: 'https://superprofile.bio/course/57f6ef22-5e70-44c7-8e0b-6f8b845e2fa3',
+                learningPoints: [
+                    'Learn how hackers break Android apps to claim high bug bounties.',
+                    'Tear apart vulnerable applications and expose flaws in real-world scenarios.',
+                    'Reverse engineer APKs and extract hardcoded secrets & credentials.',
+                    'Hunt mobile vulnerabilities using Drozer, Dex2Jar, Jadx, and ApkTool.',
+                    'Modify Smali code to bypass root detection and client-side checks.',
+                    'Analyze SQLite storage, Insecure Logging, and Broadcast Receivers.'
+                ],
+                modules: [
+                    { title: 'Module 1: Lab Setup', count: 4, lessons: ['Installing Python and Android Studio', 'Setting up Decompilation Tools', 'Setting up the Insecure Bank App', 'Creating a Rooted Emulator'] },
+                    { title: 'Module 2: Information Gathering', count: 5, lessons: ['Setting up Burp Suite for Android', 'Analyzing Server Interaction with Burp Suite', 'Pulling Apk Files from Android Devices', 'Decompiling APKs with Apktool and Dex2Jar', 'Installing Drozer and Scanning Attack Surfaces'] },
+                    { title: 'Module 3: Apk Modification Exploit', count: 2, lessons: ['Modifying Resource Files to Gain Escalated Privileges', 'Modifying Smali Code to Bypass Root Detection'] },
+                    { title: 'Module 4: Insecure Authentication Exploits', count: 2, lessons: ['Login Backdoors', 'Exploiting Unprotected Activities'] },
+                    { title: 'Module 5: Insecure Storage Exploit', count: 3, lessons: ['Exploiting Poorly Implemented Cryptography', 'Analyzing SQLite Storage', 'Analyzing Logcat for Information Disclosures'] },
+                    { title: 'Module 6: Broadcast & Content Provider Exploit', count: 2, lessons: ['Exploiting Broadcast Receivers', 'Exploiting Content Providers'] },
+                    { title: 'Module 7: General Bug Bounty Tips', count: 1, lessons: ['CVSS Scoring and Report Tips'] },
+                    { title: 'Module 8: Bonus', count: 1, lessons: ['All Tools & Cheat Sheets Resource Links'] }
+                ]
+            },
+
+            // RESOURCE VAULTS
+            osint900: {
+                id: 'osint900',
+                title: 'IMMORTAL OSINT Vault – 900+ Categorized Tools',
+                shortTitle: 'OSINT Vault 900+',
+                coverImg: 'https://media-cdn.cosmofeed.com/chat/ethical-hacking-and-cyber-security-2026-29-04-10-58-54.png?w=640&q=75',
+                badgeText: '900+ Intelligence Tools',
+                totalLessons: 19,
+                description: 'Immortal OSINT Vault is your command center for digital investigation. With over 900+ professional‑grade reconnaissance tools, this interactive repository organizes the vast world of open‑source intelligence into clear, actionable categories.',
+                tagline: '⚡ Instant access to 900+ intelligence tools across 19 categories.',
+                prices: {
+                    domestic: { price: 199, strike: 497, discount: '60% OFF', currency: 'INR', symbol: '₹' },
+                    high_income: { price: 9.99, strike: 24.99, discount: '60% OFF', currency: 'USD', symbol: '$' },
+                    high_income_eur: { price: 9.49, strike: 22.99, discount: '60% OFF', currency: 'EUR', symbol: '€' },
+                    high_income_gbp: { price: 7.99, strike: 19.99, discount: '60% OFF', currency: 'GBP', symbol: '£' },
+                    low_income: { price: 3.99, strike: 12.99, discount: '69% OFF', currency: 'USD', symbol: '$' }
+                },
+                domesticUrl: 'https://superprofile.bio/vp/immortal-osint-vault-%E2%80%93-900--categorized-tools',
+                learningPoints: [
+                    'Scale & Depth: The largest categorized OSINT collection in one browser place.',
+                    'Clarity & Speed: Find tools instantly with search, filters, and categorized hubs.',
+                    'Professional Utility: Trusted by investigators, researchers, and ethical hackers.',
+                    'Immersive Design: A cyber-command center aesthetic that makes investigation engaging.',
+                    'One-click official sources with zero setup or software installations required.'
+                ],
+                modules: [
+                    { title: 'Reconnaissance & Metadata Categories', count: 6, lessons: ['Audio – Analyze and trace sound data', 'Images – Reverse search, metadata extraction, and forensic analysis', 'Video – Metadata extraction, reverse search, and content verification', 'Recon – Footprinting and reconnaissance utilities', 'GEOINT – Geolocation, maps, and satellite imagery analysis', 'Search – Advanced search engines and indexing tools'] },
+                    { title: 'People & Identity Intelligence', count: 4, lessons: ['People – Social footprint, identity research, and background checks', 'Phone – Number lookups, carrier data, and fraud detection', 'Email – Verification, breach checks, and metadata analysis', 'SOCMINT – Social media intelligence and sentiment analysis'] },
+                    { title: 'Infrastructure, Dark Web & Threat Feeds', count: 5, lessons: ['Dark Web – Explore hidden networks and underground activity', 'Domain – WHOIS, DNS, and IP lookups for digital footprints', 'Network – IP tracing, packet analysis, and infrastructure mapping', 'Threat Intel – Cyber threat feeds, malware databases, and risk analysis', 'Breach – Discover leaked credentials and compromised data'] },
+                    { title: 'Data Mining, Frameworks & Master Index', count: 4, lessons: ['Business – Corporate records, company insights, and market intelligence', 'Data Mining – Extract and process large datasets for insights', 'Framework – Structured OSINT workflows and investigative toolkits', 'AllTool Database – Master index with search and filter options'] }
+                ]
+            },
+            cyber400: {
+                id: 'cyber400',
+                title: '400+ Tools Used by Cyber Experts and Hackers - All in One Dashboard',
+                shortTitle: '400+ Cyber Tools Vault',
+                coverImg: 'https://media-cdn.cosmofeed.com/chat/ethical-hacking-and-cyber-security--5--2025-28-12-07-16-23.png?w=640&q=75',
+                badgeText: '400+ Selected Tools',
+                totalLessons: 7,
+                description: 'The Immortal Vault is a browser-based interactive dashboard that contains 400 plus carefully selected tools used across cybersecurity, ethical hacking, and digital investigations. Everything is organized in one place with no coding or complex installation needed.',
+                tagline: '🛠️ One vault. One dashboard. Real cyber tools.',
+                prices: {
+                    domestic: { price: 149, strike: 499, discount: '70% OFF', currency: 'INR', symbol: '₹' },
+                    high_income: { price: 9.99, strike: 24.99, discount: '60% OFF', currency: 'USD', symbol: '$' },
+                    high_income_eur: { price: 8.99, strike: 22.99, discount: '60% OFF', currency: 'EUR', symbol: '€' },
+                    high_income_gbp: { price: 7.49, strike: 19.99, discount: '60% OFF', currency: 'GBP', symbol: '£' },
+                    low_income: { price: 3.99, strike: 12.99, discount: '69% OFF', currency: 'USD', symbol: '$' }
+                },
+                domesticUrl: 'https://superprofile.bio/vp/400--tools-used-by-cyber-experts-and-hackers---all-in-one-dashboard',
+                learningPoints: [
+                    'Runs directly in your browser with zero installation or coding.',
+                    'Clean categorized dashboard with single-click access to tools.',
+                    'Beginner-friendly descriptions explaining each tool\'s actual practical purpose.',
+                    'Direct links to official and verified software sources.'
+                ],
+                modules: [
+                    { title: 'Core Tool Categories Included', count: 7, lessons: [
+                        'OSINT and Investigation Tools (Usernames, images, domains, emails)',
+                        'System Security Tools (Windows, Mac, and Linux vulnerability testers)',
+                        'Mobile Security Tools (Android/iOS analysis, app testing)',
+                        'Website and Web Application Tools (APIs, web flaw scanners)',
+                        'Network and WiFi Tools (Traffic monitors, wireless security tools)',
+                        'Cloud and Infrastructure Tools (Server and cloud service assessors)',
+                        'Utilities and Supporting Tools (Encoders, decoders, daily scanners)'
+                    ]}
+                ]
+            },
+            detective: {
+                id: 'detective',
+                title: 'IMMORTAL VAULT: The All-in-One Digital Detective Kit',
+                shortTitle: 'Digital Detective Kit',
+                coverImg: 'https://media-cdn.cosmofeed.com/chat/ethical-hacking-and-cyber-security--4--2025-27-12-09-49-45.png?w=640&q=75',
+                badgeText: 'Investigation Dashboard',
+                totalLessons: 4,
+                description: 'Find anyone. Track anything. Uncover the truth. No technical skills required. IMMORTAL OSINT VAULT is a private, all-in-one investigation dashboard that provides access to the same open-source intelligence tools used by private investigators, analysts, journalists, and intelligence professionals worldwide.',
+                tagline: '🌍 Stop relying on assumptions. Start working with verified information.',
+                prices: {
+                    domestic: { price: 149, strike: 499, discount: '70% OFF', currency: 'INR', symbol: '₹' },
+                    high_income: { price: 9.99, strike: 24.99, discount: '60% OFF', currency: 'USD', symbol: '$' },
+                    high_income_eur: { price: 8.99, strike: 22.99, discount: '60% OFF', currency: 'EUR', symbol: '€' },
+                    high_income_gbp: { price: 7.49, strike: 19.99, discount: '60% OFF', currency: 'GBP', symbol: '£' },
+                    low_income: { price: 3.99, strike: 12.99, discount: '69% OFF', currency: 'USD', symbol: '$' }
+                },
+                domesticUrl: 'https://superprofile.bio/vp/immortal-vault--the-all-in-one-digital-detective-kit',
+                learningPoints: [
+                    'Advanced Location Analysis: Explore any place on Earth using satellite imagery & mapping.',
+                    'Username & Digital Footprint Discovery: Instantly identify connected social media accounts.',
+                    'Public Background Intelligence: Analyze public footprints linked to emails & phone numbers.',
+                    'Reverse Image Intelligence: Trace digital origins and locate image occurrences online.'
+                ],
+                modules: [
+                    { title: 'Detective Kit Capabilities', count: 4, lessons: [
+                        'Advanced Location Analysis & High-Resolution Satellite Mapping',
+                        'Username and Multi-Platform Digital Footprint Discovery',
+                        'Public Background Intelligence (Email, Phone & Carrier Tracing)',
+                        'Reverse Image Intelligence & Forensic Origin Trace'
+                    ]}
+                ]
+            },
+            malware: {
+                id: 'malware',
+                title: 'IMMORTAL Malware, RAT & Trojan Resource Library 200+ Tools in One Dashboard',
+                shortTitle: 'Malware & Threat Library',
+                coverImg: 'https://media-cdn.cosmofeed.com/chat/ethical-hacking-and-cyber-security--2--2025-24-12-04-32-21.png',
+                badgeText: '200+ Research Resources',
+                totalLessons: 4,
+                disclaimer: '⚠️ Intended Use: This product is created for educational, research, and reference purposes. It does not include malware, exploits, or illegal software.',
+                description: 'The IMMORTAL Malware, RAT & Trojan Resource Library is a curated, browser-based dashboard that provides centralized access to 200 plus cybersecurity and threat intelligence tools used for malware research, analysis, and learning.',
+                tagline: '🛡️ Centralized access to 200+ malware repositories and threat intelligence feeds.',
+                prices: {
+                    domestic: { price: 149, strike: 499, discount: '70% OFF', currency: 'INR', symbol: '₹' },
+                    high_income: { price: 9.99, strike: 24.99, discount: '60% OFF', currency: 'USD', symbol: '$' },
+                    high_income_eur: { price: 8.99, strike: 22.99, discount: '60% OFF', currency: 'EUR', symbol: '€' },
+                    high_income_gbp: { price: 7.49, strike: 19.99, discount: '60% OFF', currency: 'GBP', symbol: '£' },
+                    low_income: { price: 3.99, strike: 12.99, discount: '69% OFF', currency: 'USD', symbol: '$' }
+                },
+                domesticUrl: 'https://superprofile.bio/vp/immortal-malware--rat---trojan-resource-library-200--tools-in-one-dashboard',
+                learningPoints: [
+                    '200+ curated cybersecurity and malware research resources.',
+                    'Malware, RAT, and Trojan focused tool categories organized cleanly.',
+                    'Threat intelligence feeds and dynamic analysis platforms.',
+                    'Runs instantly in any modern desktop and mobile browser.'
+                ],
+                modules: [
+                    { title: 'Threat Intelligence & Analysis Categories', count: 4, lessons: [
+                        'Malware Repositories & Sample Aggregators (Safe Sandbox Environments)',
+                        'RAT & Trojan Reverse-Engineering Documentation & Behavioral Analysis Platforms',
+                        'Real-Time Cyber Threat Intelligence Feeds & CVE Trackers',
+                        'Supporting Incident Response and Forensic Utilities'
+                    ]}
+                ]
+            }
+        };
+
+        const landingView = document.getElementById('landing-view');
+        const detailsView = document.getElementById('course-details-view');
+
+        // ================= RAZORPAY LIVE CONFIGURATION =================
+        const RAZORPAY_KEY_ID = "rzp_live_TYTD6mVLSZ79Li"; // Configured Live Key
+
+        function getActivePricing(item) {
+            const tier = userLocationState.tier;
+            return item.prices[tier] || item.prices.domestic;
+        }
+
+        function renderDetailsView(itemKey) {
+            const item = itemsDatabase[itemKey] || itemsDatabase.bootcamp;
+            const pInfo = getActivePricing(item);
+
+            // Breadcrumbs & Headers
+            document.getElementById('breadcrumbCourseTitle').textContent = item.shortTitle;
+            document.getElementById('detailTopTitle').textContent = item.title;
+            document.getElementById('detailCourseTitle').textContent = item.title;
+            document.getElementById('detailDescription').textContent = item.description;
+            document.getElementById('detailTagline').textContent = item.tagline;
+            document.getElementById('detailLessonsPill').textContent = `${item.totalLessons} ${item.id.startsWith('vault') ? 'Modules & Categories' : 'In-Depth Lessons'}`;
+            document.getElementById('detailLessonsCountCheck').textContent = `${item.totalLessons} ${item.id.startsWith('vault') ? 'Curated Resource Hubs' : 'In-Depth Practical Lessons'}`;
+            document.getElementById('detailCoverImage').src = item.coverImg;
+
+            // Badges
+            document.getElementById('detailBadgeContainer').innerHTML = `
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 text-xs font-semibold uppercase tracking-wider">
+                    ${item.badgeText}
+                </div>
+            `;
+
+            // Disclaimer
+            const discEl = document.getElementById('detailDisclaimer');
+            if (item.disclaimer) {
+                discEl.textContent = item.disclaimer;
+                discEl.classList.remove('hidden');
+            } else {
+                discEl.classList.add('hidden');
+            }
+
+            // What you'll learn / Highlights
+            const learnGrid = document.getElementById('detailLearningGrid');
+            learnGrid.innerHTML = item.learningPoints.map(pt => `<p class="detail-check">${pt}</p>`).join('');
+
+            // Prerequisites
+            const prereqSection = document.getElementById('detailPrerequisitesSection');
+            const prereqList = document.getElementById('detailPrerequisitesList');
+            if (item.prerequisites && item.prerequisites.length > 0) {
+                prereqList.innerHTML = item.prerequisites.map(pr => `<p class="detail-check">${pr}</p>`).join('');
+                prereqSection.classList.remove('hidden');
+            } else {
+                prereqSection.classList.add('hidden');
+            }
+
+            // Curriculum / Tool Breakdown with Single-Line Strict Alignment
+            document.getElementById('curriculumSummary').textContent = `${item.modules.length} Sections • ${item.totalLessons} ${item.id.startsWith('vault') ? 'Categories' : 'Lessons'}`;
+            const accordion = document.getElementById('detailCurriculumAccordion');
+            accordion.innerHTML = item.modules.map((mod, modIdx) => `
+                <details class="lesson-row glass p-4" ${modIdx === 0 ? 'open' : ''}>
+                    <summary class="font-bold text-sm text-white font-cyber flex items-center justify-between gap-4">
+                        <span class="truncate flex-1 text-left">${mod.title}</span>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span class="text-xs text-cyan-300 font-sans font-normal">${mod.count} Items</span>
+                            <span class="toggle-icon">+</span>
+                        </div>
+                    </summary>
+                    <ol class="mt-4 space-y-2 border-t border-white/10 pt-4 text-xs leading-5 text-gray-300">
+                        ${mod.lessons.map((lesson, lIdx) => `
+                            <li class="flex items-center justify-between gap-3 p-1.5 rounded hover:bg-white/5 transition">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="w-6 shrink-0 text-cyan-400 font-mono font-bold">${String(lIdx + 1).padStart(2, '0')}</span>
+                                    <span class="truncate">${cleanLessonTitle(lesson)}</span>
+                                </div>
+                                <span class="text-[10px] text-gray-500 uppercase tracking-widest shrink-0 flex items-center gap-1">🔒 Instant Access</span>
+                            </li>
+                        `).join('')}
+                    </ol>
+                </details>
+            `).join('');
+
+            // Testimonials Section
+            const testSection = document.getElementById('detailTestimonialsSection');
+            const testGrid = document.getElementById('detailTestimonialsGrid');
+            if (item.testimonials && item.testimonials.length > 0) {
+                testGrid.innerHTML = item.testimonials.map(t => `
+                    <div class="glass p-4 rounded-xl border border-white/5">
+                        <p class="text-xs text-gray-300 italic mb-3">"${t.text}"</p>
+                        <p class="text-xs font-bold text-cyan-300">— ${t.name}</p>
+                    </div>
+                `).join('');
+                testSection.classList.remove('hidden');
+            } else {
+                testSection.classList.add('hidden');
+            }
+
+            // Render Cross-Selling Recommendations Inside Details View
+            const recGrid = document.getElementById('detailRecommendationsGrid');
+            const otherKeys = Object.keys(itemsDatabase).filter(k => k !== itemKey).slice(0, 3);
+            recGrid.innerHTML = otherKeys.map(k => {
+                const rec = itemsDatabase[k];
+                const recP = getActivePricing(rec);
+                const prefix = k.startsWith('osint900') || k.startsWith('cyber400') || k.startsWith('detective') || k.startsWith('malware') ? 'vault-' : 'course-';
+                return `
+                    <div onclick="navigateTo('${prefix}${k}')" class="glass p-3 rounded-xl border border-white/10 hover:border-cyan-400 transition cursor-pointer flex flex-col justify-between group">
+                        <div class="mb-2 overflow-hidden rounded-lg aspect-video">
+                            <img src="${rec.coverImg}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        </div>
+                        <h4 class="text-xs font-bold text-white group-hover:text-cyan-300 transition line-clamp-1">${rec.title}</h4>
+                        <div class="flex items-center justify-between mt-2 pt-2 border-t border-white/5">
+                            <span class="text-cyan-400 font-cyber font-bold text-xs">${recP.symbol}${recP.price}</span>
+                            <span class="text-[10px] text-gray-400 font-mono underline">Explore &rarr;</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Update Pricing on Details Card
+            const priceText = `${pInfo.symbol}${pInfo.price}`;
+            const strikeText = `${pInfo.symbol}${pInfo.strike}`;
+            const note = userLocationState.tier === 'domestic' 
+                ? `Secure checkout for ${userLocationState.countryName} via Razorpay (UPI / Cards / NetBanking).`
+                : `Localized dynamic checkout for ${userLocationState.countryName} (${pInfo.currency}).`;
+
+            document.getElementById('detailPrice').textContent = priceText;
+            document.getElementById('detailStrike').textContent = strikeText;
+            document.getElementById('detailDiscount').textContent = pInfo.discount;
+            document.getElementById('detailCurrencyNote').textContent = note;
+        }
+
+        function updateLandingPricing() {
+            Object.keys(itemsDatabase).forEach(key => {
+                const item = itemsDatabase[key];
+                const pInfo = getActivePricing(item);
+
+                document.querySelectorAll(`[data-price-${key}]`).forEach(el => {
+                    el.textContent = `${pInfo.symbol}${pInfo.price}`;
+                });
+                document.querySelectorAll(`[data-strike-${key}]`).forEach(el => {
+                    el.textContent = `${pInfo.symbol}${pInfo.strike}`;
+                });
+                document.querySelectorAll(`[data-discount-${key}]`).forEach(el => {
+                    el.textContent = pInfo.discount;
+                });
+            });
+
+            // Update region badge
+            const badge = document.getElementById('detectedRegionBadge');
+            if (badge) {
+                const tierLabel = userLocationState.tier === 'domestic' ? 'India' : (userLocationState.tier === 'high_income' ? 'Global High-Income' : 'Emerging Global PPP');
+                badge.textContent = `📍 Region: ${userLocationState.countryName} (${userLocationState.currency} - ${tierLabel})`;
+            }
+        }
+
+        function showDetailsPage(itemKey) {
+            landingView.classList.add('hidden');
+            detailsView.classList.remove('hidden');
+            renderDetailsView(itemKey);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showLandingPage() {
+            detailsView.classList.add('hidden');
+            landingView.classList.remove('hidden');
+        }
+
+        function navigateTo(targetHash) {
+            window.location.hash = targetHash;
+        }
+
+        // ================= DYNAMIC MULTI-CURRENCY RAZORPAY EXECUTION =================
+        document.getElementById('detailCheckoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+
+            // Identify active course/vault
+            const hash = window.location.hash;
+            let itemKey = 'bootcamp';
+            if (hash.startsWith('#course-')) itemKey = hash.replace('#course-', '');
+            if (hash.startsWith('#vault-')) itemKey = hash.replace('#vault-', '');
+
+            const item = itemsDatabase[itemKey] || itemsDatabase.bootcamp;
+            const pInfo = getActivePricing(item);
+            
+            // Razorpay takes subunits: 449 INR -> 44900 paise, 19.99 USD -> 1999 cents
+            const amountInSubunits = Math.round(pInfo.price * 100);
+            const redirectCourseUrl = userLocationState.tier === 'domestic'
+                ? item.domesticUrl
+                : (item.internationalUrl || item.domesticUrl);
+
+            const options = {
+                key: RAZORPAY_KEY_ID,
+                amount: amountInSubunits,
+                currency: pInfo.currency,
+                name: "Mortal Tech School",
+                description: item.title,
+                image: item.coverImg,
+                handler: function (response) {
+                    if (response.razorpay_payment_id) {
+                        // Redirect directly to Superprofile on payment success
+                        window.location.href = redirectCourseUrl;
+                    }
+                },
+                prefill: {
+                    name: "",
+                    email: "",
+                    contact: ""
+                },
+                theme: {
+                    color: "#00f3ff"
+                }
+            };
+
+            const rzp = new Razorpay(options);
+            rzp.on('payment.failed', function (resp){
+                alert("Payment incomplete. You can retry or reach out to mortaltechschool@gmail.com for support.");
+            });
+            rzp.open();
+        });
+
+        // Manual currency selector change handler
+        function manualCurrencyChange(val) {
+            if (val === 'domestic') {
+                userLocationState.tier = 'domestic';
+                userLocationState.countryName = 'India';
+                userLocationState.currency = 'INR';
+                userLocationState.symbol = '₹';
+            } else if (val === 'high_income_usd') {
+                userLocationState.tier = 'high_income';
+                userLocationState.countryName = 'United States / Global';
+                userLocationState.currency = 'USD';
+                userLocationState.symbol = '$';
+            } else if (val === 'high_income_eur') {
+                userLocationState.tier = 'high_income_eur';
+                userLocationState.countryName = 'European Union';
+                userLocationState.currency = 'EUR';
+                userLocationState.symbol = '€';
+            } else if (val === 'high_income_gbp') {
+                userLocationState.tier = 'high_income_gbp';
+                userLocationState.countryName = 'United Kingdom';
+                userLocationState.currency = 'GBP';
+                userLocationState.symbol = '£';
+            } else if (val === 'low_income') {
+                userLocationState.tier = 'low_income';
+                userLocationState.countryName = 'Emerging Economy';
+                userLocationState.currency = 'USD';
+                userLocationState.symbol = '$';
+            }
+            updateLandingPricing();
+            handleHashRoute();
+        }
+
+        // Handle URL Hash-Based Routing
+        function handleHashRoute() {
+            const hash = window.location.hash;
+            if (hash.startsWith('#course-')) {
+                const key = hash.replace('#course-', '');
+                showDetailsPage(key);
+            } else if (hash.startsWith('#vault-')) {
+                const key = hash.replace('#vault-', '');
+                showDetailsPage(key);
+            } else {
+                showLandingPage();
+            }
+        }
+
+        document.querySelectorAll('.course-route-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = btn.getAttribute('data-target') || 'bootcamp';
+                const prefix = (target === 'osint900' || target === 'cyber400' || target === 'detective' || target === 'malware') ? 'vault-' : 'course-';
+                navigateTo(`${prefix}${target}`);
+            });
+        });
+
+        document.getElementById('backToAcademy').addEventListener('click', () => {
+            navigateTo('home');
+            showLandingPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        document.getElementById('toggleCurriculum').addEventListener('click', (e) => {
+            const sections = [...document.querySelectorAll('#detailCurriculumAccordion details')];
+            const shouldOpen = sections.some(sec => !sec.open);
+            sections.forEach(sec => { sec.open = shouldOpen; });
+            e.currentTarget.textContent = shouldOpen ? 'Collapse All' : 'Expand All';
+        });
+
+        window.addEventListener('hashchange', handleHashRoute);
+        handleHashRoute();
+
+        // ================= 7. HOSTED-SAFE IP GEOLOCATION & CURRENCY =================
+        async function fetchLocationJson(url, timeoutMs = 4500) {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: { Accept: 'application/json' },
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
+                if (!response.ok) throw new Error(`Location request failed: ${response.status}`);
+                return await response.json();
+            } finally {
+                clearTimeout(timeout);
+            }
+        }
+
+        async function detectUserLocation() {
+            let detectedCountry = null;
+            let detectedCountryName = null;
+
+            try {
+                const cached = JSON.parse(localStorage.getItem('mts-location') || 'null');
+                if (cached && cached.countryCode && Date.now() - cached.timestamp < 86400000) {
+                    userLocationState.countryCode = String(cached.countryCode).trim().toUpperCase();
+                    userLocationState.countryName = cached.countryName || 'Global';
+                    applyDetectedCurrency();
+                }
+            } catch (error) {
+                // Ignore malformed or unavailable browser storage.
+            }
+
+            // ipapi.co is the primary provider required by the checkout rules.
+            try {
+                const data = await fetchLocationJson('https://ipapi.co/json/');
+                detectedCountry = data && data.country_code;
+                detectedCountryName = data && (data.country_name || data.country);
+            } catch (error) {
+                // Hosted environments can block or rate-limit one public geo API.
+            }
+
+            // Fallback provider for hosted browsers where ipapi.co is unavailable.
+            if (!detectedCountry) {
+                try {
+                    const data = await fetchLocationJson('https://ipwho.is/');
+                    if (data && data.success !== false) {
+                        detectedCountry = data.country_code;
+                        detectedCountryName = data.country;
+                    }
+                } catch (error) {
+                    // Continue to the local timezone fallback.
+                }
+            }
+
+            // Strategy C: Browser Timezone heuristics (works offline / with strict adblock)
+            if (!detectedCountry) {
+                const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+                if (tz.includes('Calcutta') || tz.includes('Kolkata') || tz.includes('India')) {
+                    detectedCountry = 'IN';
+                    detectedCountryName = 'India';
+                } else if (tz.includes('Europe') || tz.includes('Amsterdam') || tz.includes('Berlin') || tz.includes('London') || tz.includes('Paris')) {
+                    detectedCountry = 'NL';
+                    detectedCountryName = 'Netherlands / Europe';
+                } else if (tz.includes('America') || tz.includes('New_York') || tz.includes('Chicago') || tz.includes('Los_Angeles')) {
+                    detectedCountry = 'US';
+                    detectedCountryName = 'United States';
+                } else {
+                    detectedCountry = 'US';
+                    detectedCountryName = 'Global';
+                }
+            }
+
+            // Set State based on detected region
+            userLocationState.countryCode = String(detectedCountry || 'IN').trim().toUpperCase();
+            userLocationState.countryName = detectedCountryName || 'Global';
+
+            try {
+                localStorage.setItem('mts-location', JSON.stringify({
+                    countryCode: userLocationState.countryCode,
+                    countryName: userLocationState.countryName,
+                    timestamp: Date.now()
+                }));
+            } catch (error) {
+                // Storage may be disabled by privacy settings.
+            }
+
+            applyDetectedCurrency();
+        }
+
+        function applyDetectedCurrency() {
+            if (userLocationState.countryCode === 'IN') {
+                userLocationState.tier = 'domestic';
+                userLocationState.currency = 'INR';
+                userLocationState.symbol = '₹';
+                document.getElementById('currencySelector').value = 'domestic';
+            } else if (['DE','FR','IT','ES','NL','BE','AT','FI','IE','LU'].includes(userLocationState.countryCode)) {
+                userLocationState.tier = 'high_income_eur';
+                userLocationState.currency = 'EUR';
+                userLocationState.symbol = '€';
+                document.getElementById('currencySelector').value = 'high_income_eur';
+            } else if (userLocationState.countryCode === 'GB') {
+                userLocationState.tier = 'high_income_gbp';
+                userLocationState.currency = 'GBP';
+                userLocationState.symbol = '£';
+                document.getElementById('currencySelector').value = 'high_income_gbp';
+            } else if (highIncomeCountryCodes.includes(userLocationState.countryCode)) {
+                userLocationState.tier = 'high_income';
+                userLocationState.currency = 'USD';
+                userLocationState.symbol = '$';
+                document.getElementById('currencySelector').value = 'high_income_usd';
+            } else {
+                userLocationState.tier = 'low_income';
+                userLocationState.currency = 'USD';
+                userLocationState.symbol = '$';
+                document.getElementById('currencySelector').value = 'low_income';
+            }
+
+            updateLandingPricing();
+            handleHashRoute();
+        }
+
+        detectUserLocation();
+
+        // ================= 8. INTERACTIVE CTF TERMINAL SANDBOX =================
+        const termInput = document.getElementById('termInput');
+        const termBody = document.getElementById('terminalBody');
+
+        const terminalCommands = {
+            'help': 'Available commands: <br>&bull; <span class="text-white">scan</span> - Run target port discovery<br>&bull; <span class="text-white">whois</span> - Query domain registrar records<br>&bull; <span class="text-white">tools</span> - List top indexed reconnaissance tools<br>&bull; <span class="text-white">decrypt</span> - Solve cipher for reward coupon<br>&bull; <span class="text-white">clear</span> - Clear screen',
+            'scan': 'Starting Nmap 7.94 scan on target: mts-academy.lab...<br>[+] Port 22/tcp OPEN (OpenSSH 8.9)<br>[+] Port 80/tcp OPEN (HTTP/Nginx)<br>[+] Port 443/tcp OPEN (HTTPS/TLS1.3)<br>[+] Port 8080/tcp FILTERED (Burp Proxy Endpoint)<br><span class="text-green-400">Scan finished: 3 open security ports found.</span>',
+            'whois': 'Domain Name: MORTALTECHSCHOOL.IN<br>Registrar: Cloudflare / Vercel Edge<br>Status: ClientTransferProhibited<br>DNSSEC: Signed &amp; Secure<br>Investigation Status: Verified Global Academy',
+            'tools': 'Top Tools Indexed in Vault:<br>1. Drozer (Android Pentesting)<br>2. Burp Suite Pro (Web Exploits)<br>3. Maltego &amp; theHarvester (OSINT)<br>4. Jadx-GUI (APK Reverse Engineering)<br>5. Wireshark (Packet Inspection)',
+            'decrypt': '⚡ Cipher Challenge Solved! Reward unlocked:<br><span class="text-yellow-300 font-bold bg-yellow-500/20 px-2 py-1 rounded">PROMO CODE: MORTAL10 (10% Extra OFF)</span><br>Use promo code at checkout.',
+            'clear': '__CLEAR__'
+        };
+
+        if (termInput) {
+            termInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const val = termInput.value.trim().toLowerCase();
+                    if (!val) return;
+
+                    if (val === 'clear') {
+                        termBody.innerHTML = '<p class="text-gray-400">⚡ Screen cleared. Type <span class="text-white font-bold bg-white/10 px-1.5 py-0.5 rounded">help</span> for commands.</p>';
+                    } else if (terminalCommands[val]) {
+                        termBody.innerHTML += `<div class="mt-2"><span class="text-green-400 font-bold">root@mts:~$</span> <span class="text-white">${val}</span></div><div class="text-gray-300 ml-2 mt-1">${terminalCommands[val]}</div>`;
+                    } else {
+                        termBody.innerHTML += `<div class="mt-2"><span class="text-green-400 font-bold">root@mts:~$</span> <span class="text-white">${val}</span></div><div class="text-red-400 ml-2 mt-1">Command not found: "${val}". Type <span class="text-white font-bold">help</span> to view available operations.</div>`;
+                    }
+                    termInput.value = '';
+                    termBody.scrollTop = termBody.scrollHeight;
+                }
+            });
+        }
+
+        // ================= 9. LIVE SEARCH & FILTERING =================
+        const catalogSearchInput = document.getElementById('catalogSearchInput');
+        function filterCatalog(category) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active', 'bg-cyan-500', 'text-black'));
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.add('glass', 'text-gray-300'));
+            
+            event.currentTarget.classList.add('active', 'bg-cyan-500', 'text-black');
+            event.currentTarget.classList.remove('glass', 'text-gray-300');
+
+            applyFilterAndSearch();
+        }
+
+        function applyFilterAndSearch() {
+            const query = catalogSearchInput.value.toLowerCase().trim();
+            const activeCategory = document.querySelector('.filter-btn.active').textContent.toLowerCase();
+
+            document.querySelectorAll('#courseCatalogGrid article, #vault [data-category]').forEach(card => {
+                const tags = (card.getAttribute('data-tags') || '').toLowerCase();
+                const title = card.innerText.toLowerCase();
+                const cardCat = card.getAttribute('data-category') || '';
+
+                const matchesCat = (activeCategory === 'all') || 
+                                   (activeCategory === 'bootcamp' && cardCat === 'bootcamp') ||
+                                   (activeCategory === 'osint' && cardCat === 'osint') ||
+                                   (activeCategory === 'bounty' && cardCat === 'bounty') ||
+                                   (activeCategory === 'vaults' && cardCat === 'vault');
+
+                const matchesQuery = !query || tags.includes(query) || title.includes(query);
+
+                if (matchesCat && matchesQuery) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        if (catalogSearchInput) {
+            catalogSearchInput.addEventListener('input', applyFilterAndSearch);
+        }
+
+        // ================= 10. INSTANT QUIZ REDIRECT LOGIC =================
+        const quizOptionsList = [
+            { text: "Become an Ethical Hacker & Red Teamer (Zero to Hero)", target: "course-bootcamp" },
+            { text: "Investigate People, Data & Dark Web (OSINT Mastery)", target: "course-osint" },
+            { text: "Learn Advanced Wi-Fi & Attack Simulations (Black Hat)", target: "course-blackhat" },
+            { text: "Reverse Engineer Android Apps & Claim Bug Bounties", target: "course-android" },
+            { text: "Access the 900+ Categorized OSINT Investigation Tools Vault", target: "vault-osint900" },
+            { text: "Access 400+ Cyber Experts & Hackers Dashboard", target: "vault-cyber400" },
+            { text: "Explore Malware, RAT & Threat Research Library", target: "vault-malware" }
+        ];
+
+        function openQuizModal() {
+            document.getElementById('quizModal').classList.remove('hidden');
+            document.getElementById('quizOptions').innerHTML = quizOptionsList.map(opt => `
+                <button onclick="instantQuizRedirect('${opt.target}')" class="w-full text-left p-4 rounded-xl glass hover:border-cyan-400 hover:bg-cyan-500/10 transition text-xs sm:text-sm text-gray-200 font-medium flex items-center justify-between group">
+                    <span>⚡ ${opt.text}</span>
+                    <span class="text-cyan-400 font-bold group-hover:translate-x-1 transition">&rarr;</span>
+                </button>
+            `).join('');
+        }
+
+        function instantQuizRedirect(targetHash) {
+            closeQuizModal();
+            navigateTo(targetHash);
+        }
+
+        function closeQuizModal() { document.getElementById('quizModal').classList.add('hidden'); }
+
+        // ================= 11. ANONYMOUS GLOBAL LIVE SOCIAL PROOF TOASTER =================
+        const anonymousRoles = [
+            "Anonymous Operator",
+            "Security Researcher",
+            "Red Team Cadet",
+            "Cyber Investigator",
+            "Bug Bounty Hunter",
+            "Threat Analyst",
+            "OSINT Specialist",
+            "Penetration Tester",
+            "Student #4092",
+            "Student #7819",
+            "Student #2304",
+            "Student #9182"
+        ];
+
+        const globalLocations = [
+            "Tokyo, Japan",
+            "London, United Kingdom",
+            "New York, United States",
+            "Berlin, Germany",
+            "Toronto, Canada",
+            "Singapore",
+            "Sydney, Australia",
+            "Dubai, United Arab Emirates",
+            "Paris, France",
+            "Amsterdam, Netherlands",
+            "Seoul, South Korea",
+            "Zurich, Switzerland",
+            "Stockholm, Sweden",
+            "São Paulo, Brazil",
+            "Mumbai, India",
+            "Bengaluru, India",
+            "Pune, India",
+            "Delhi, India",
+            "Hyderabad, India",
+            "Austin, United States",
+            "San Francisco, United States",
+            "Dublin, Ireland",
+            "Tel Aviv, Israel",
+            "Kuala Lumpur, Malaysia",
+            "Warsaw, Poland",
+            "Vienna, Austria",
+            "Oslo, Norway",
+            "Helsinki, Finland"
+        ];
+
+        const productActions = [
+            "enrolled in the Flagship Cybersecurity Bootcamp",
+            "unlocked the IMMORTAL OSINT Vault (900+ Tools)",
+            "joined the Digital Detective OSINT Masterclass",
+            "accessed the 400+ Cyber Experts Dashboard",
+            "enrolled in Hack Android Apps Like a Pro",
+            "unlocked the Complete Black Hat Hacking Course",
+            "accessed the Malware, RAT & Threat Library",
+            "joined community.mortaltechschool.in"
+        ];
+
+        function triggerLiveToast() {
+            const toaster = document.getElementById('liveToaster');
+            const textEl = document.getElementById('toasterText');
+            const subEl = document.getElementById('toasterSub');
+            if (!toaster || !textEl || !subEl) return;
+
+            const role = anonymousRoles[Math.floor(Math.random() * anonymousRoles.length)];
+            const loc = globalLocations[Math.floor(Math.random() * globalLocations.length)];
+            const action = productActions[Math.floor(Math.random() * productActions.length)];
+            const minutes = Math.floor(Math.random() * 12) + 1;
+
+            textEl.textContent = `${role} from ${loc} ${action}`;
+            subEl.textContent = `Verified Enrollment • ${minutes} mins ago`;
+
+            toaster.classList.remove('translate-y-32', 'opacity-0');
+            toaster.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toaster.classList.remove('translate-y-0', 'opacity-100');
+                toaster.classList.add('translate-y-32', 'opacity-0');
+            }, 4500);
+        }
+
+        setInterval(triggerLiveToast, 12000);
+        setTimeout(triggerLiveToast, 3000);
+    </script>
+</body>
+</html>
